@@ -1,0 +1,16 @@
+---
+title: "空间计量经济学：GeoDa 与 R 实践"
+author: "Spatial Statistics GRP（教学审阅版）"
+site: bookdown::bookdown_site
+lang: zh-CN
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=TRUE, warning=FALSE, message=FALSE)
+```
+
+# 前言 {-}
+
+第一章介绍 GeoDa 的界面。第二章构建空间权重，第三章计算 Moran 指数并解释检验结果。第四章用蒙特卡洛模拟（Monte Carlo simulation）在已知没有空间相关的格网上估计检验误拒率。
+
+**阅读建议**：先打开 GeoDa，再对照第一章图片和验收任务逐项操作。

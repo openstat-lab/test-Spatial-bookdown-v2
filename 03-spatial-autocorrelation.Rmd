@@ -1,0 +1,2718 @@
+# 空间自相关分析：Moran 指数与空间滞后 {#spatial-autocorrelation}
+
+本章回答一个核心问题：**相邻地区之间的属性值是否相似？**先用第二章建立的邻接关系构造空间权重，再计算全局 Moran\'s I，用正态、随机化与置换三种方式判断它是否显著，最后构造空间滞后变量并画出 Moran 散点图。各代码块下方展示运行结果和读法。
+
+::: callout
+**阅读路线：**理解 listw 的六种标准化方式并构造权重 → 写出 Moran\'s I 公式 → 在 Columbus 上做正态/随机化检验 → 做置换检验 → 在 POLICE 上重复 → 构造空间滞后 → Moran 散点图 → GeoDa 对照 → 综合复核。
+:::
+
+## 学习目标与本章路线 {#s3.1 .unnumbered}
+
+<span id="sec-3-1"></span>
+
+完成本章后，你应当能够：
+
+1.  把邻接表 `nb` 转换为权重对象 `listw`，并解释 `style` 参数（B、W、C、U 等）的区别；
+2.  写出全局 Moran\'s I 的公式，并说明它的取值范围、期望值和方差；
+3.  区分正态假设、随机化假设与置换检验三种推断方式，读懂 `moran.test()` 与 `moran.mc()` 的输出；
+4.  用 `lag.listw()` 构造空间滞后变量，并理解它为什么"压缩"了变量分布；
+5.  绘制并解读 Moran 散点图，区分四个象限的含义；
+6.  在 GeoDa 中复现 Moran 散点图与置换检验，并与 R 的结果对照。
+
+  软件/包     用途
+  ----------- ---------------------------------------------------------
+  R + sf      读取 Columbus / POLICE Shapefile，检查几何与字段
+  R + spdep   构造 `nb`、`listw`，计算 Moran\'s I、置换检验、空间滞后
+  GeoDa       可视化地图、Moran 散点图、LISA 聚类图，作为 R 的对照
+
+::: callout
+**数据约定：**Columbus 有 49 个社区（ID 为 `POLYID`），POLICE 有 82 个县（ID 为 `FIPSNO`）。两套数据来自不同地区，权重不能混用。配套代码保存在 `chapter3-original/code/chapter3.Rmd`。运行配套代码时以 `chapter3-original/code/` 为工作目录，运行输出使用 R 4.6.2 与 spdep 1.4-3。配套 POLICE 数据位于相对路径 `../data/police/`；网页版通过 MathJax CDN 渲染公式。
+:::
+
+## 从邻接表到空间权重对象 {#s3.2}
+
+<span id="sec-3-2"></span><span id="sec-3-3"></span>
+
+### nb2listw 的用法与权重编码 {#s3.3}
+
+`nb` 记录每个地区的邻居。`nb2listw()` 按指定规则附加权重，返回后续检验所用的 `listw` 对象。
+
+**调用格式**
+
+```r
+nb2listw(neighbours, glist=NULL, style="W", zero.policy=NULL)
+```
+
+**参数说明**
+
+| 参数 | 说明 |
+|:--|:--|
+| `neighbours` | `nb` 类邻接表，记录各地区的邻居位置。 |
+| `glist` | 各邻接对的初始权重列表，顺序与 `neighbours` 一致。省略时，相邻权重为 1。 |
+| `style` | 权重编码，默认为 `"W"`，也可用 `"B"`、`"C"`、`"U"`、`"minmax"` 或 `"S"`。 |
+| `zero.policy` | `NULL` 沿用全局设置。`FALSE` 遇到无邻居地区时报错，`TRUE` 允许空权重向量。 |
+
+设 $b_{ij}$ 是地区 $i$ 到地区 $j$ 的初始权重。记行和 $r_i=\sum_j b_{ij}$、列和 $c_j=\sum_i b_{ij}$、总和 $T=\sum_{i,j}b_{ij}$。以下以 $n$ 个地区、无孤岛、初始权重非负为前提。
+
+**B · 基础权重。** 未提供 `glist` 时，相邻取 1，其余取 0。提供 `glist` 时，沿用给定的初始权重。
+
+$$w_{ij}=b_{ij}.$$
+
+**W · 行标准化。** 每行除以本行总权重。每个地区分配给邻居的权重和为 1，空间滞后可以读作邻域加权平均。
+
+$$w_{ij}=\frac{b_{ij}}{r_i}.$$
+
+**C · 全局标准化。** 对所有边使用同一个乘数，使整个权重矩阵的总和等于地区数 $n$。
+
+$$w_{ij}=\frac{n}{T}b_{ij}.$$
+
+**U · 权重总和归一化。** 每个权重除以全矩阵总权重，得到总和为 1 的矩阵。
+
+$$w_{ij}=\frac{b_{ij}}{T}.$$
+
+**minmax · 按最大行和与最大列和缩放。** 先分别找最大的行和与列和，再以两者中较小的值作为整个矩阵的共同除数。
+
+$$w_{ij}=\frac{b_{ij}}{\min(\max_i r_i,\max_j c_j)}.$$
+
+**S · 方差稳定化。** 先把每行除以该行的欧几里得范数，再将全矩阵统一缩放，使总权重等于 $n$。
+
+$$q_i=\sqrt{\sum_j b_{ij}^{2}},\qquad
+u_{ij}=\frac{b_{ij}}{q_i},\qquad
+w_{ij}=\frac{n}{\sum_{k,l}u_{kl}}u_{ij}.$$
+
+<span id="数据读入与邻接表"></span>
+
+### Columbus 与 POLICE 的空间权重
+
+按顺序运行各代码块。Columbus 从 `spdep` 内置数据读取，POLICE 读入配套 CSV 和 Rook 邻接表。用 `packageVersion()` 检查当前安装的包版本。
+
+```{r ch3-original-1, eval=FALSE}
+# 先读入 police，再载入 Columbus，两个样本各用自己的权重
+police <- read.csv("../data/police/police.csv", header = TRUE)
+library(spdep)
+polgal <- read.gal("../data/police/policerook.gal", override.id = TRUE)
+
+data(columbus)
+
+attach(columbus)
+
+packageVersion("spdep")
+c(Columbus = nrow(columbus), POLICE = nrow(police))
+c(Columbus_Queen = length(col.gal.nb), POLICE_Rook = length(polgal))
+help(nb2listw)
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+[1] '1.4.3'
+
+Columbus   POLICE
+      49       82
+
+Columbus_Queen    POLICE_Rook
+            49             82
+```
+
+:::
+
+**结果解读。** 样本数与权重表地区数一一对应。Columbus 的 Queen 权重使用内置邻接表，POLICE 的 Rook 权重来自配套 GAL。帮助命令在 R 中打开函数文档，参数见上文。
+
+
+<span id="columbus-的-queen-权重对象"></span>
+
+**Columbus 的 Queen 权重。** 把 `col.gal.nb` 转换为 `colqueen`，后续 Columbus 检验、滞后与散点图均使用该对象。
+
+```{r ch3-original-2, eval=FALSE}
+colqueen <- nb2listw(col.gal.nb)    # 将邻居编号转成可计算的空间权重
+
+class(colqueen)
+
+summary(colqueen)
+
+colqueen$weights    # 查看每个地区分配给邻居的权重
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+[1] "listw" "nb"
+
+Characteristics of weights list object:
+Neighbour list object:
+Number of regions: 49
+Number of nonzero links: 230
+Percentage nonzero weights: 9.579342
+Average number of links: 4.693878
+Link number distribution:
+
+ 2  3  4  5  6  7  8  9 10
+ 7  7 13  4  9  6  1  1  1
+7 least connected regions:
+1005 1008 1045 1047 1049 1048 1015 with 2 links
+1 most connected region:
+1017 with 10 links
+
+Weights style: W
+Weights constants summary:
+   n   nn S0       S1       S2
+W 49 2401 49 23.48489 204.6687
+```
+
+<details>
+<summary>展开：49 个地区的权重及邻居数</summary>
+
+```text
+[[1]]
+[1] 0.5 0.5
+
+[[2]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[3]]
+[1] 0.25 0.25 0.25 0.25
+
+[[4]]
+[1] 0.25 0.25 0.25 0.25
+
+[[5]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[6]]
+[1] 0.5 0.5
+
+[[7]]
+[1] 0.25 0.25 0.25 0.25
+
+[[8]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[9]]
+[1] 0.125 0.125 0.125 0.125 0.125 0.125 0.125 0.125
+
+[[10]]
+[1] 0.25 0.25 0.25 0.25
+
+[[11]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[12]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[13]]
+[1] 0.25 0.25 0.25 0.25
+
+[[14]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[15]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[16]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[17]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[18]]
+[1] 0.25 0.25 0.25 0.25
+
+[[19]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[20]]
+ [1] 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1
+
+[[21]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[22]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[23]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[24]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[25]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[26]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[27]]
+[1] 0.25 0.25 0.25 0.25
+
+[[28]]
+[1] 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111 0.1111111
+
+[[29]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[30]]
+[1] 0.25 0.25 0.25 0.25
+
+[[31]]
+[1] 0.5 0.5
+
+[[32]]
+[1] 0.25 0.25 0.25 0.25
+
+[[33]]
+[1] 0.25 0.25 0.25 0.25
+
+[[34]]
+[1] 0.25 0.25 0.25 0.25
+
+[[35]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[36]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[37]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[38]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[39]]
+[1] 0.5 0.5
+
+[[40]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[41]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[42]]
+[1] 0.5 0.5
+
+[[43]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[44]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[45]]
+[1] 0.25 0.25 0.25 0.25
+
+[[46]]
+[1] 0.5 0.5
+
+[[47]]
+[1] 0.5 0.5
+
+[[48]]
+[1] 0.25 0.25 0.25 0.25
+
+[[49]]
+[1] 0.3333333 0.3333333 0.3333333
+
+attr(,"mode")
+[1] "binary"
+attr(,"W")
+[1] TRUE
+attr(,"comp")
+attr(,"comp")$d
+ [1]  2  3  4  4  7  2  4  6  8  4  5  6  4  6  6  7  3  4  3 10  3  6  3  7  7  6  4  9  7  4  2  4
+[33]  4  4  7  5  6  6  2  5  3  2  6  5  4  2  2  4  3
+```
+
+</details>
+
+:::
+
+**结果解读。** `class()` 显示对象同时具有 `listw` 和 `nb` 类。49 个地区共有 230 条有向链接，平均每地 4.69 个邻居。W 编码下 $S_0=49$。第一行有两个邻居，各分得 0.5。
+
+
+**POLICE 的 Rook 权重。** `polrook` 由配套 GAL 转换，用于后续 POLICE 算例。
+
+```{r ch3-original-3, eval=FALSE}
+polrook <- nb2listw(polgal)    # 对照前面的 Queen 邻接，Rook 只认共边
+summary(polrook)
+
+polrook$weights
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+Characteristics of weights list object:
+Neighbour list object:
+Number of regions: 82
+Number of nonzero links: 402
+Percentage nonzero weights: 5.978584
+Average number of links: 4.902439
+Link number distribution:
+
+ 2  3  4  5  6  7
+ 1 13 16 23 21  8
+1 least connected region:
+28045 with 2 links
+8 most connected regions:
+28145 28071 28135 28043 28155 28007 28163 28085 with 7 links
+
+Weights style: W
+Weights constants summary:
+   n   nn S0       S1       S2
+W 82 6724 82 35.14864 332.3231
+```
+
+<details>
+<summary>展开：82 个县的权重及邻居数</summary>
+
+```text
+[[1]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[2]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[3]]
+[1] 0.25 0.25 0.25 0.25
+
+[[4]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[5]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[6]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[7]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[8]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[9]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[10]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[11]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[12]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[13]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[14]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[15]]
+[1] 0.25 0.25 0.25 0.25
+
+[[16]]
+[1] 0.25 0.25 0.25 0.25
+
+[[17]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[18]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[19]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[20]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[21]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[22]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[23]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[24]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[25]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[26]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[27]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[28]]
+[1] 0.25 0.25 0.25 0.25
+
+[[29]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[30]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[31]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[32]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[33]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[34]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[35]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[36]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[37]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[38]]
+[1] 0.25 0.25 0.25 0.25
+
+[[39]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[40]]
+[1] 0.25 0.25 0.25 0.25
+
+[[41]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[42]]
+[1] 0.25 0.25 0.25 0.25
+
+[[43]]
+[1] 0.25 0.25 0.25 0.25
+
+[[44]]
+[1] 0.25 0.25 0.25 0.25
+
+[[45]]
+[1] 0.25 0.25 0.25 0.25
+
+[[46]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[47]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[48]]
+[1] 0.25 0.25 0.25 0.25
+
+[[49]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[50]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[51]]
+[1] 0.25 0.25 0.25 0.25
+
+[[52]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[53]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[54]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[55]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[56]]
+[1] 0.25 0.25 0.25 0.25
+
+[[57]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[58]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[59]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[60]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[61]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[62]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[63]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[64]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[65]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[66]]
+[1] 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571 0.1428571
+
+[[67]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[68]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[69]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[70]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[71]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[72]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[73]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[74]]
+[1] 0.25 0.25 0.25 0.25
+
+[[75]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[76]]
+[1] 0.25 0.25 0.25 0.25
+
+[[77]]
+[1] 0.2 0.2 0.2 0.2 0.2
+
+[[78]]
+[1] 0.25 0.25 0.25 0.25
+
+[[79]]
+[1] 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667 0.1666667
+
+[[80]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[81]]
+[1] 0.3333333 0.3333333 0.3333333
+
+[[82]]
+[1] 0.5 0.5
+
+attr(,"mode")
+[1] "binary"
+attr(,"W")
+[1] TRUE
+attr(,"comp")
+attr(,"comp")$d
+ [1] 3 3 4 3 3 5 5 5 6 7 7 6 5 6 4 4 5 5 7 6 3 5 6 6 7 6 5 4 7 5 5 6 5 5 5 6 7 4 6 4 7 4 4 4 4 6 5 4
+[49] 5 3 4 6 5 3 6 4 6 6 5 5 6 6 5 6 3 7 5 5 5 6 6 3 3 4 3 4 5 4 6 3 3 2
+```
+
+</details>
+
+:::
+
+**结果解读。** 82 个县有 402 条有向链接，平均 4.90 个邻居。本例首县有三个邻居，权重各约为 0.3333。
+
+
+## 全局 Moran 指数与检验方法 {#s3.4}
+
+<span id="sec-3-4"></span><span id="定义与方向"></span>
+
+全局 Moran\'s I 衡量整个研究区中"相邻地区的值是否相似"。对变量 $x$（如 CRIME）和权重矩阵 $W$：
+
+::: math-block
+$$I=\frac{n}{S_0}\cdot\frac{\sum_{i=1}^{n}\sum_{j=1}^{n} w_{ij}(x_i-\bar{x})(x_j-\bar{x})}{\sum_{i=1}^{n}(x_i-\bar{x})^2},\qquad S_0=\sum_{i=1}^{n}\sum_{j=1}^{n} w_{ij}.$$
+:::
+
+其中 $n$ 是地区数，$w_{ij}$ 是权重，$\bar{x}$ 是样本均值。若用行标准化权重，$S_0=n$，公式简化为：
+
+::: math-block
+$$I=\frac{\sum_i\sum_j w_{ij} z_i z_j}{\sum_i z_i^2},\qquad z_i=x_i-\bar{x}.$$
+:::
+
+也可以写成"空间滞后与自身的相关"：$I=\frac{\sum_i z_i (Wz)_i}{\sum_i z_i^2}$，这正是 Moran 散点图回归线的斜率（3.9 节）。
+
+  I 的符号   含义                       典型空间格局
+  ---------- -------------------------- --------------------------------
+  I \> 0     正空间自相关：相似值聚集   高-高、低-低成片出现（聚集）
+  I ≈ 0      无空间自相关               高值和低值随机交错
+  I \< 0     负空间自相关：相异值相邻   高-低、低-高交替出现（棋盘状）
+
+**注意取值范围：**Moran\'s I 的上下界取决于权重矩阵，不一定严格落在 \[-1, 1\]；行标准化且无孤岛时大致在 -1 到 1 附近，但极端值可以超出这个范围。因此判断是否显著不能只看 I 的大小，必须和零假设下的期望、方差比较。
+
+零假设 $H_0$：变量在空间上随机分布（无空间自相关）。在 $H_0$ 下，Moran\'s I 的期望为：
+
+::: math-block
+$$E(I)=-\frac{1}{n-1}.$$
+:::
+
+### moran.test 的用法
+
+**调用格式**
+
+```r
+moran.test(x, listw, randomisation = TRUE,
+           zero.policy = attr(listw, "zero.policy"),
+           alternative = "greater", rank = FALSE, na.action = na.fail,
+           spChk = NULL, adjust.n = TRUE, drop.EI2 = FALSE)
+```
+
+**参数说明**
+
+| 参数 | 说明 |
+|:--|:--|
+| `x` | 数值向量，长度与地区数相同，顺序与权重对象一致。 |
+| `listw` | 由 `nb2listw()` 等函数创建的空间权重对象。 |
+| `randomisation` | `TRUE` 使用随机化方差，`FALSE` 使用正态假设下的方差。 |
+| `zero.policy` | 默认沿用权重对象的孤岛设置。允许孤岛时，其空间滞后取 0。 |
+| `alternative` | `greater` 为右尾（默认），`less` 为左尾，`two.sided` 为双侧。 |
+| `rank` | 默认 `FALSE`。`TRUE` 时采用适用于秩数据的方差修正。 |
+| `na.action` | 默认遇到缺失值即停止。省略或排除缺失记录时会相应缩减权重，仅适用于未传入 `glist` 的权重。 |
+| `spChk` | 是否检查向量名称与权重的地区标识一致，`NULL` 沿用全局设置。 |
+| `adjust.n` | 默认从有效样本数中扣除无邻居的地区。 |
+| `drop.EI2` | 默认 `FALSE`。设为 `TRUE` 时模拟旧版 CrimeStat 的方差计算。 |
+
+计算方差还需两个权重常数。设 $r_i^{(W)}$ 与 $c_i^{(W)}$ 分别是权重矩阵 $W$ 的第 $i$ 行与第 $i$ 列之和，则
+
+$$S_1=\frac{1}{2}\sum_{i,j}(w_{ij}+w_{ji})^2,\qquad
+S_2=\sum_i(r_i^{(W)}+c_i^{(W)})^2.$$
+
+方差有两种假设：
+
+- **正态假设（normality）**：观测值服从独立同分布的正态分布，方差只依赖权重：
+
+::: math-block
+$$V_N=\frac{n^2 S_1-n S_2+3S_0^2}{(n^2-1)S_0^2}-E(I)^2.$$
+:::
+
+- **随机化假设（randomisation）**：只假设观测值在地区之间可随机交换，不要求正态。方差还依赖样本峰度 $K=\frac{n\sum z_i^4}{(\sum z_i^2)^2}$：
+
+::: math-block
+$$V_R=\frac{n\big[(n^2-3n+3)S_1-nS_2+3S_0^2\big]-K\big[(n^2-n)S_1-2nS_2+6S_0^2\big]}{(n-1)(n-2)(n-3)S_0^2}-E(I)^2.$$
+:::
+
+标准化统计量 $Z=\frac{I-E(I)}{\sqrt{V}}$ 近似服从标准正态分布，据此计算 p 值。
+
+### moran.mc 的用法
+
+**调用格式**
+
+```r
+moran.mc(x, listw, nsim, zero.policy = attr(listw, "zero.policy"),
+         alternative = "greater", na.action = na.fail, spChk = NULL,
+         return_boot = FALSE, adjust.n = TRUE)
+```
+
+**参数说明**
+
+| 参数 | 说明 |
+|:--|:--|
+| `x` | 数值向量，长度和顺序与权重对象一致。 |
+| `listw` | 空间权重对象，如 `nb2listw()` 的返回值。 |
+| `nsim` | 随机置换次数。 |
+| `zero.policy` | 沿用对象中的孤岛设置。TRUE 给无邻居地区的滞后赋 0，FALSE 给 NA。 |
+| `alternative` | `greater` 为右尾（默认），`less` 为左尾，`two.sided` 为双侧。 |
+| `na.action` | 默认遇缺失停止。`na.omit` 或 `na.exclude` 可缩减未使用 `glist` 的权重；不支持 `na.pass`。 |
+| `spChk` | 是否核对向量名称与空间对象的地区标识，NULL 沿用全局选项。 |
+| `return_boot` | TRUE 时返回相应的 `boot` 对象。 |
+| `adjust.n` | TRUE 时从有效样本数中扣除无邻居地区，FALSE 不调整。 |
+
+第三种方式是**置换检验**：固定观测值集合，随机打乱地区顺序 $B$ 次，得到 $B$ 个"假"的 Moran\'s I 作为参考分布，按观测值在参考分布中的秩计算伪 p 值。右尾检验没有并列秩时可写为：
+
+::: math-block
+$$p=\frac{\#\{I_b \ge I_{obs}\}+1}{B+1}.$$
+:::
+
+在 R 中这三种方式分别对应 `moran.test(x, listw, randomisation = FALSE)`、`moran.test(x, listw, randomisation = TRUE)` 和 `moran.mc(x, listw, nsim = B)`。注意 `moran.test()` 默认 `randomisation = TRUE` 且 `alternative = "greater"`（右尾、单侧）。
+
+
+## Columbus 的解析检验 {#s3.5}
+
+<span id="sec-3-5"></span>
+
+| 检验设置 | 原假设 | 备择假设 | p 值 |
+|:--|:--|:--|--:|
+| CRIME，正态双侧 | 无空间自相关，按独立同分布正态模型计算方差 | 存在正或负的空间自相关 | 7.374e-08 |
+| INC，正态双侧 | 无空间自相关，按独立同分布正态模型计算方差 | 存在正或负的空间自相关 | 3.327e-06 |
+| CRIME，随机化双侧 | 固定权重下观测值可交换 | 存在正或负的空间自相关 | 9.157e-08 |
+| CRIME，随机化右尾 | 固定权重下观测值可交换 | 存在正空间自相关 | 4.578e-08 |
+
+```{r ch3-original-4, eval=FALSE}
+help(moran.test)
+# 固定 CRIME 和权重，比较正态假设与随机化假设下的双侧检验
+moran.test(CRIME,
+           colqueen,
+           randomisation = FALSE,
+           alternative = "two.sided")
+mornorINC <- moran.test(INC,
+                        colqueen,
+                        randomisation = FALSE,
+                        alternative = "two.sided")
+print(mornorINC)
+class(mornorINC)
+
+mornorINC$statistic    # 提取统计量，区别于检验的 p 值
+
+moran.test(CRIME, colqueen, alternative = "two.sided")
+
+moran.test(CRIME, colqueen)    # 留意默认备择方向与上面双侧检验的区别
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+	Moran I test under normality
+
+data:  CRIME
+weights: colqueen
+
+Moran I statistic standard deviate = 5.3818, p-value = 7.374e-08
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.485770914      -0.020833333       0.008860962
+
+	Moran I test under normality
+
+data:  INC
+weights: colqueen
+
+Moran I statistic standard deviate = 4.6495, p-value = 3.327e-06
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.416837942      -0.020833333       0.008860962
+
+[1] "htest"
+
+Moran I statistic standard deviate
+                          4.649514
+
+	Moran I test under randomisation
+
+data:  CRIME
+weights: colqueen
+
+Moran I statistic standard deviate = 5.3427, p-value = 9.157e-08
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.485770914      -0.020833333       0.008991121
+
+	Moran I test under randomisation
+
+data:  CRIME
+weights: colqueen
+
+Moran I statistic standard deviate = 5.3427, p-value = 4.578e-08
+alternative hypothesis: greater
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.485770914      -0.020833333       0.008991121
+```
+
+:::
+
+**结果解读。** 输出的 `standard deviate` 是 $Z$。下方的 `Moran I statistic`、`Expectation` 和 `Variance` 分别是观察指数、零假设期望和零假设方差。`class(mornorINC)` 返回 `htest`。
+
+
+固定 CRIME 与 `colqueen`，两种方差假设下观测 $I$ 约为 0.48577，期望为 $-1/48$。正态转为随机化时，方差从 0.008861 变为 0.008991，$Z$ 和 p 值随之变化。固定随机化假设，从双侧改右尾时，观测 $I$、期望、方差和 $Z$ 均不变，备择与尾概率改变。此例 $Z>0$，右尾 p 值约为双侧的一半。
+
+## Columbus 的置换检验与参考分布 {#s3.6}
+
+<span id="sec-3-6"></span>
+
+### 置换推断
+
+下面的两次调用各进行 99 次置换，检验同一组假设。$H_0$ 为 CRIME 在固定的 Queen 权重下可交换；$H_1$ 为存在正空间自相关。第二次调用先固定随机种子，观测 $I$ 与权重保持相同，模拟值可随随机状态改变。99 次置换时右尾 p 值最小为 0.01。
+
+```{r ch3-original-5, eval=FALSE}
+set.seed(2026)
+morpermCRIME <- moran.mc(CRIME, colqueen, 99)    # 固定地图，打乱观测值 99 次
+
+morpermCRIME
+
+morpermCRIME$res
+
+set.seed(123456)    # 固定随机种子，便于复现排列结果
+
+morpermCRIME <- moran.mc(CRIME, colqueen, 99)
+
+morpermCRIME
+morpermCRIME$res
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+	Monte-Carlo simulation of Moran I
+
+data:  CRIME
+weights: colqueen
+number of simulations + 1: 100
+
+statistic = 0.48577, observed rank = 100, p-value = 0.01
+alternative hypothesis: greater
+
+	Monte-Carlo simulation of Moran I
+
+data:  CRIME
+weights: colqueen
+number of simulations + 1: 100
+
+statistic = 0.48577, observed rank = 100, p-value = 0.01
+alternative hypothesis: greater
+```
+
+<details>
+<summary>展开：两次运行的完整置换向量</summary>
+
+```text
+  [1] -0.0253189893 -0.1017842429 -0.1180440443 -0.0820291399 -0.0698693367  0.0762176657
+  [7]  0.0246317367 -0.1129752711  0.1135139280 -0.0334456130 -0.1649592586  0.0599248608
+ [13] -0.1299731753  0.0772365760 -0.1555068367 -0.1978170658  0.0853726545 -0.0259790427
+ [19] -0.0229556804 -0.0402980624 -0.0095257803 -0.0378452550  0.1359374736 -0.0474777697
+ [25] -0.0529148964 -0.0002329668  0.0486605110  0.1011012026 -0.1585278824 -0.0245194432
+ [31] -0.0860819221  0.0004317529 -0.0978866077 -0.0185627679  0.1095006713 -0.0553199379
+ [37] -0.0017902802  0.0717485657  0.0523726777 -0.2044061522 -0.1741115700  0.1780470137
+ [43]  0.1043068342 -0.1954805963 -0.1421650161 -0.0709037170  0.0239780320 -0.0077133439
+ [49] -0.1299073015 -0.0728905300 -0.1449329717  0.0391007916  0.0047522203  0.0090715265
+ [55]  0.0084116684  0.0908707544 -0.0258377163  0.1126568685  0.0691944000 -0.1321547678
+ [61] -0.0317684128  0.0567460739 -0.0498208226 -0.0470014917  0.0878406006 -0.1097321268
+ [67]  0.0920039854  0.0209276439 -0.0379535758 -0.0103528558 -0.0627570373 -0.1851474904
+ [73]  0.0928138202 -0.1294575119  0.0010299067  0.0467208856 -0.0822299054  0.0460246893
+ [79]  0.0718753237 -0.0636370975 -0.1201772661  0.1819751937 -0.1012513031 -0.1547533198
+ [85]  0.1026143044 -0.1250480544 -0.1156881368 -0.0923430202  0.0156789002 -0.0849285597
+ [91]  0.0999806506 -0.1104860584 -0.2262823672  0.0522959283  0.0418599951  0.1892881013
+ [97] -0.1640902194  0.0239762013  0.1492126982  0.4857709137
+
+  [1] -0.0717452277 -0.1505879796 -0.0411220065  0.0939157746 -0.0472290742  0.0056030008
+  [7] -0.1414247345 -0.0358218958 -0.0932567333 -0.0288630478  0.1840888269  0.0345757007
+ [13] -0.0740799759 -0.1203253777  0.0493340661  0.0299115369 -0.0325175052  0.0164843283
+ [19]  0.0346001532 -0.0758547785 -0.1113828181  0.2396208924  0.2027143681 -0.0434335836
+ [25] -0.0298571151 -0.1481730942 -0.1171749598  0.1647395498  0.0493935265 -0.1493050531
+ [31]  0.0209839476  0.1839561635  0.0687869969 -0.1181003684  0.1003508771  0.0544035507
+ [37] -0.1361416314 -0.0601028099  0.0714610313  0.0685785598  0.0248305402 -0.0485657281
+ [43] -0.0639473521  0.0278842926  0.0169638666 -0.1747039310 -0.0414164067 -0.0203909203
+ [49] -0.0061731973 -0.2323921394  0.2186682974  0.0169980449 -0.1057810304 -0.0112676643
+ [55]  0.0329315030 -0.1196243681 -0.1129701012  0.1487626499 -0.1056593934  0.0972189716
+ [61] -0.1096443666  0.0399868410 -0.0809393447 -0.2292815278 -0.0353180163  0.1104244656
+ [67] -0.0481575143  0.0295656242  0.0196768210  0.0098295665  0.0689670623 -0.0724584573
+ [73] -0.0583747383  0.0536609618 -0.1941003265 -0.0841426313  0.0584095144 -0.1139196493
+ [79] -0.1543525243  0.0823874445  0.1701450548 -0.0139694906  0.0517299521 -0.1496394157
+ [85]  0.0592141822 -0.0005550905 -0.1393365108 -0.0132818543 -0.0119246557  0.1025302088
+ [91]  0.0059546171 -0.0145847632 -0.1034070799 -0.0439081399 -0.0031741985  0.0736375159
+ [97] -0.0849897137  0.0515777787  0.0985227305  0.4857709137
+```
+
+</details>
+
+:::
+
+**结果解读。** 两次运行的观测 $I$ 都约为 0.48577，且大于本次各自的 99 个模拟值，所以秩均为 100，右尾 p 值均为 0.01。两个 `res` 向量的前 99 项来自不同随机序列，末项是同一个观测值。
+
+
+### 绘制推断分布
+
+```{r ch3-original-6, eval=FALSE}
+morp <- morpermCRIME$res[1:length(morpermCRIME$res) - 1]    # 取前 99 个模拟值，末项是观测值
+
+zz <- density(morp)
+
+# 取出 density 对象对应的绘图方法。
+plot.density <- getS3method("plot", "density")
+
+plot.density(
+  zz,
+  main = "Moran's I Permutation Test",
+  xlab = "Reference Distribution",
+  xlim = c(-0.3, 0.7),
+  ylim = c(0, 6),
+  lwd = 2,
+  col = 2
+)
+# 直方图显示零假设下的参考分布，竖线标出实际统计量
+hist(morp, freq = F, add = T)
+
+abline(v = morpermCRIME$statistic,lwd = 2,col = 4)
+
+detach(columbus)
+```
+
+![Columbus CRIME 的置换参考分布与观测指数](fig/ch3-results/ch3-original-6-1.svg){loading=lazy}
+
+**结果解读。** 直方图和密度线来自 99 个模拟值，右侧竖线是观测 $I$。观察值远离大部分模拟值，与右尾检验的结果一致。
+
+
+<span id="在同一组置换下比较单侧与双侧"></span>
+
+### 同一批置换的右尾与双侧比较
+
+若改为双侧，原假设、观测 $I$、权重和置换样本可以保持相同，备择改为两个方向并按双侧秩规则取尾。此处从 Columbus 数据框直接取 CRIME，延续同一权重。
+
+```{r ch3-permutation-tails, eval=FALSE}
+set.seed(123456)
+right_tail <- moran.mc(columbus$CRIME, colqueen, nsim = 99, alternative = "greater")
+set.seed(123456)
+two_sided <- moran.mc(columbus$CRIME, colqueen, nsim = 99, alternative = "two.sided")
+stopifnot(identical(right_tail$res, two_sided$res))
+c(right_tail = right_tail$p.value, two_sided = two_sided$p.value)
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+right_tail  two_sided
+      0.01       0.00
+```
+
+:::
+
+**结果解读。** 相同随机种子得到同一批模拟值。右尾输出为 0.01，双侧输出为 0.00。这里的 0 是 spdep 1.4-3 双侧秩公式在观测值位于极端秩时的返回值，不能解释为零假设成立的概率为零。报告时应说明置换次数与该版本的取尾规则。
+
+## POLICE 数据的空间自相关 {#s3.7}
+
+<span id="sec-3-7"></span>
+
+| 检验设置 | 原假设 | 备择假设 |
+|:--|:--|:--|
+| Rook，正态双侧 | CRIME 无空间相关，按独立同分布正态模型计算方差 | 存在正或负的空间自相关 |
+| Rook，随机化双侧 | CRIME 在固定 Rook 权重下可交换 | 存在正或负的空间自相关 |
+| Rook，999 次置换右尾 | CRIME 在固定 Rook 权重下可交换 | 存在正空间自相关 |
+
+```{r ch3-original-7, eval=FALSE}
+attach(police)
+# 切换到 police 后，先确认权重也已切换
+moran.test(CRIME,
+           polrook,
+           randomisation = FALSE,
+           alternative = "two.sided")
+
+moran.test(CRIME, polrook, alternative = "two.sided")
+# 固定随机种子，便于复现 999 次置换的结果。
+set.seed(2026)
+moran.mc(CRIME, polrook, nsim = 999, alternative = "greater")
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+	Moran I test under normality
+
+data:  CRIME
+weights: polrook
+
+Moran I statistic standard deviate = 1.9108, p-value = 0.05604
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.121668149      -0.012345679       0.004919118
+
+	Moran I test under randomisation
+
+data:  CRIME
+weights: polrook
+
+Moran I statistic standard deviate = 2.4522, p-value = 0.0142
+alternative hypothesis: two.sided
+sample estimates:
+Moran I statistic       Expectation          Variance
+      0.121668149      -0.012345679       0.002986579
+
+	Monte-Carlo simulation of Moran I
+
+data:  CRIME
+weights: polrook
+number of simulations + 1: 1000
+
+statistic = 0.12167, observed rank = 988, p-value = 0.013
+alternative hypothesis: greater
+```
+
+:::
+
+**结果解读。** 在 5% 水平下，正态双侧的 p 值 0.05604 略高于阈值，随机化双侧的 0.0142 低于阈值。固定种子后的置换右尾 p 值为 0.013，观测秩为 988。三种设置的观测 $I$ 均约为 0.12167。
+
+
+固定变量与权重时，正态与随机化方差的不同会改变 $Z$ 和 p 值。第三个调用使用置换秩，且备择改为右尾；比较 p 值时这两项变化都要考虑。
+
+<details id="s3.7.1">
+<summary>补充阅读：POLICE 的 5 近邻权重</summary>
+
+五近邻示例使用 POLICE Shapefile。将县界投影到 EPSG:5070，再以质心计算五近邻，82 个县各选 5 个邻居，共 410 条有方向的链接。近邻关系可能不对称。切换 Rook 与 5 近邻会改变观测统计量和置换参考分布。
+
+</details>
+
+## 空间滞后变量 {#s3.8}
+
+<span id="sec-3-8"></span>
+
+空间滞后是按权重求和。对行标准化的权重，它是邻居取值的加权平均。先将 Columbus 的三列变量组成矩阵，逐项查看权重对象，并手算第一个地区核对结果。
+
+### Columbus 的空间滞后
+
+```{r ch3-original-8, eval=FALSE}
+detach(police)
+
+attach(columbus)
+
+xx <- cbind(CRIME, INC, HOVAL)    # 将多个变量按列拼接，保持地区顺序
+
+xx
+
+wxx <- lag.listw(colqueen, xx)    # 每一列分别计算邻居加权平均
+
+wxx
+
+attributes(colqueen)
+
+colqueen$neighbours[1]
+
+colqueen$weights[1]
+
+(xx[2, ] + xx[3, ]) / 2    # 手算第一行，与 wxx 的第一行核对
+
+summary(xx)
+
+summary(wxx)
+
+detach(columbus)
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+   CRIME      INC    HOVAL
+24.71427 18.59400 35.45850
+
+     CRIME              INC             HOVAL
+ Min.   : 0.1783   Min.   : 4.477   Min.   :17.90
+ 1st Qu.:20.0485   1st Qu.: 9.963   1st Qu.:25.70
+ Median :34.0008   Median :13.380   Median :33.50
+ Mean   :35.1288   Mean   :14.375   Mean   :38.44
+ 3rd Qu.:48.5855   3rd Qu.:18.324   3rd Qu.:43.30
+ Max.   :68.8920   Max.   :31.070   Max.   :96.40
+
+       V1              V2               V3
+ Min.   :13.85   Min.   : 8.539   Min.   :23.41
+ 1st Qu.:24.71   1st Qu.:10.957   1st Qu.:30.82
+ Median :35.90   Median :14.303   Median :36.38
+ Mean   :34.88   Mean   :14.742   Mean   :38.73
+ 3rd Qu.:45.39   3rd Qu.:17.161   3rd Qu.:45.36
+ Max.   :54.91   Max.   :26.066   Max.   :75.13
+```
+
+<details>
+<summary>展开：两组完整矩阵、属性、手算和描述统计</summary>
+
+```text
+          CRIME    INC  HOVAL
+ [1,] 15.725980 19.531 80.467
+ [2,] 18.801754 21.232 44.567
+ [3,] 30.626781 15.956 26.350
+ [4,] 32.387760  4.477 33.200
+ [5,] 50.731510 11.252 23.225
+ [6,] 26.066658 16.029 28.750
+ [7,]  0.178269  8.438 75.000
+ [8,] 38.425858 11.337 37.125
+ [9,] 30.515917 17.586 52.600
+[10,] 34.000835 13.598 96.400
+[11,] 62.275448  7.467 19.700
+[12,] 56.705669 10.048 19.900
+[13,] 46.716129  9.549 41.700
+[14,] 57.066132  9.963 42.900
+[15,] 48.585487  9.873 18.000
+[16,] 54.838711  7.625 18.800
+[17,] 36.868774  9.798 41.750
+[18,] 43.962486 13.185 60.000
+[19,] 54.521965 11.618 30.600
+[20,]  0.223797 31.070 81.267
+[21,] 40.074074 10.655 19.975
+[22,] 33.705048 11.709 30.450
+[23,] 20.048504 21.155 47.733
+[24,] 38.297871 14.236 53.200
+[25,] 61.299175  8.461 17.900
+[26,] 40.969742  8.085 20.300
+[27,] 52.794430 10.822 34.100
+[28,] 56.919785  7.856 22.850
+[29,] 60.750446  8.681 32.500
+[30,] 68.892044 13.906 22.500
+[31,] 17.677214 16.940 31.800
+[32,] 19.145592 18.942 40.300
+[33,] 41.968163  9.918 23.600
+[34,] 23.974028 14.948 28.450
+[35,] 39.175053 12.814 27.000
+[36,] 14.305556 18.739 36.300
+[37,] 42.445076 17.017 43.300
+[38,] 53.710938 11.107 22.700
+[39,] 19.100863 18.477 39.600
+[40,] 16.241299 29.833 61.950
+[41,] 18.905146 22.207 42.100
+[42,] 16.491890 25.873 44.333
+[43,] 36.663612 13.380 25.700
+[44,] 25.962263 16.961 33.500
+[45,] 29.028488 14.135 27.733
+[46,] 16.530533 18.324 76.100
+[47,] 27.822861 18.950 42.500
+[48,] 26.645266 11.813 26.800
+[49,] 22.541491 18.796 35.800
+
+          [,1]      [,2]     [,3]
+ [1,] 24.71427 18.594000 35.45850
+ [2,] 26.24684 13.321333 46.67233
+ [3,] 29.41175 14.123000 45.36475
+ [4,] 34.64648 14.944250 32.81675
+ [5,] 38.41199 11.817857 30.81786
+ [6,] 40.62371 14.419000 37.91250
+ [7,] 49.72845 10.224250 35.40625
+ [8,] 41.49913  8.538500 35.45417
+ [9,] 36.94778 13.759625 39.53650
+[10,] 25.32838 17.540750 51.51675
+[11,] 49.85745 10.027000 23.41000
+[12,] 43.25009  9.063167 39.20417
+[13,] 38.09398  9.946500 43.73125
+[14,] 42.82054 10.077167 41.00000
+[15,] 50.10508 10.079333 25.42083
+[16,] 52.59890 10.461857 33.08571
+[17,] 18.09105 21.941000 75.13333
+[18,] 51.18117 10.860500 36.37500
+[19,] 46.44216 12.461333 52.03333
+[20,] 32.44636 15.617500 45.58830
+[21,] 43.72131 14.363333 34.71667
+[22,] 35.90408 14.836167 51.25283
+[23,] 18.74605 19.936666 54.43900
+[24,] 54.90556 10.590143 28.89643
+[25,] 47.26828 10.563143 31.17857
+[26,] 48.62931 10.694333 29.05000
+[27,] 33.20420 15.138250 39.54175
+[28,] 47.42423 10.957111 27.98333
+[29,] 51.79066 11.524000 28.96429
+[30,] 45.39187 12.647250 37.24375
+[31,] 19.13979 16.843500 32.37500
+[32,] 13.85469 26.066250 58.26250
+[33,] 37.27827 15.640500 41.30425
+[34,] 22.13718 18.051750 33.10200
+[35,] 33.09855 17.160714 38.79529
+[36,] 18.75491 18.912400 44.05660
+[37,] 50.99422 11.510833 25.66383
+[38,] 43.65271 12.784833 30.80833
+[39,] 15.41804 18.531500 56.20000
+[40,] 21.05449 20.796600 46.63340
+[41,] 21.06992 22.575000 48.25000
+[42,] 19.13979 16.843500 32.37500
+[43,] 36.16118 13.974500 30.17217
+[44,] 35.74727 13.582000 27.60000
+[45,] 32.07386 15.251500 32.90000
+[46,] 16.70321 18.607999 37.95000
+[47,] 17.57322 26.020001 52.02500
+[48,] 28.54896 15.818000 30.68325
+[49,] 27.21201 14.303000 29.34433
+
+$names
+[1] "style"      "neighbours" "weights"
+
+$class
+[1] "listw" "nb"
+
+$region.id
+ [1] 1005 1001 1006 1002 1007 1008 1004 1003 1018 1010 1038 1037 1039 1040 1009 1036 1011 1042 1041
+[20] 1017 1043 1019 1012 1035 1032 1020 1021 1031 1033 1034 1045 1013 1022 1044 1023 1046 1030 1024
+[39] 1047 1016 1014 1049 1029 1025 1028 1048 1015 1027 1026
+
+$call
+nb2listw(neighbours = col.gal.nb)
+
+$zero.policy
+[1] FALSE
+
+[[1]]
+[1] 2 3
+
+[[1]]
+[1] 0.5 0.5
+```
+
+</details>
+
+:::
+
+**结果解读。** 第 1 地区的邻居为第 2、3 行，权重各 0.5。手算 CRIME 滞后得到 24.71427，与滞后矩阵第一行一致。CRIME 的原始范围约为 0.18–68.89，邻域平均后的范围约为 13.85–54.91。
+
+
+### POLICE 的空间滞后
+
+```{r ch3-original-9, eval=FALSE}
+attach(police)
+
+# 比较原变量和邻域均值的极差，观察平滑效果
+policex <- cbind(CRIME, POLICE, INC)
+
+wpolicex <- lag.listw(polrook, policex)
+
+summary(policex)
+
+summary(wpolicex)
+
+detach(police)
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+     CRIME            POLICE             INC
+ Min.   :   5.0   Min.   :   49.0   Min.   : 4836
+ 1st Qu.:  76.5   1st Qu.:  291.5   1st Qu.: 6520
+ Median : 141.5   Median :  432.5   Median : 7008
+ Mean   : 194.5   Mean   :  927.8   Mean   : 7198
+ 3rd Qu.: 298.0   3rd Qu.:  955.8   3rd Qu.: 7612
+ Max.   :1739.0   Max.   :10971.0   Max.   :10506
+
+       V1              V2               V3
+ Min.   : 38.5   Min.   : 225.0   Min.   :6109
+ 1st Qu.:125.4   1st Qu.: 469.0   1st Qu.:6847
+ Median :163.0   Median : 690.5   Median :7092
+ Mean   :191.8   Mean   : 931.5   Mean   :7191
+ 3rd Qu.:224.6   3rd Qu.: 991.1   3rd Qu.:7449
+ Max.   :732.7   Max.   :3434.0   Max.   :8608
+```
+
+:::
+
+**结果解读。** 滞后矩阵的 V1、V2、V3 依次对应 CRIME、POLICE、INC。以 POLICE 为例，最大值从 10971 降为 3434，最小值从 49 升为 225，显示邻域平均后的范围收缩。
+
+
+分别比较 `summary()` 中原变量和滞后变量的极差，观察邻域平均后的分布。
+
+## Moran 散点图 {#s3.9}
+
+<span id="sec-3-9"></span><span id="斜率与四个象限"></span>
+
+### Columbus 的 Moran 散点图
+
+```{r ch3-original-10, eval=FALSE}
+attach(columbus)
+
+# jpeg(file="../fig/fig_3.2.jpg")
+
+# 横轴为本地值，纵轴为空间滞后
+influence <- moran.plot(CRIME, colqueen, return_df = TRUE)
+influence[influence$is_inf, c("labels", "x", "wx")]
+
+# dev.off()
+
+# moran.plot() 函数虽然主要用来画图，但返回值是一个影响度量矩阵
+## 默认 quiet=FALSE 时还会打印有影响观测的 ID 表；quiet=TRUE 只抑制打印，不改变返回值
+# inf <- moran.plot(CRIME, colqueen, quiet = TRUE)
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+   labels         x       wx
+7    1004  0.178269 49.72845
+30   1034 68.892044 45.39187
+```
+
+:::
+
+![Columbus CRIME 的 Moran 散点图](fig/ch3-results/ch3-original-10-1.svg){loading=lazy}
+
+**结果解读。** 横轴是本地 CRIME，纵轴为邻居 CRIME 的加权平均。控制台列出的地区是影响度诊断标记点，可回到图中检查其位置。
+
+
+### 标准化的 Moran 散点图
+
+先逐步画出图，再封装为 `moran.plot2()`。横轴是标准化的本地值，纵轴是标准化变量的空间滞后。行标准化且没有孤岛时，拟合斜率等于全局 Moran 指数。
+
+```{r ch3-original-11, eval=FALSE}
+x <- CRIME
+zx <- (x - mean(x)) / sd(x)    # 去均值并除以样本标准差
+mean(zx)
+var(zx)
+
+wfile <- colqueen
+wzx <- lag.listw(wfile, zx)    # 对已标准化的变量求空间滞后
+
+morlm <- lm(wzx ~ zx)          # 无孤岛且行标准化时，斜率等于 Moran 指数
+summary(morlm)
+
+aa <- morlm$coefficient[1]
+mori <- morlm$coefficient[2]
+aa
+mori
+
+# jpeg(file="../fig/fig_3.3.jpg")
+
+par(pty = "s")                                                 # 让绘图区域是正方形，Moran 散点图常用
+plot(zx, wzx, xlab = "CRIME", ylab = "Spatial Lag of CRIME")
+abline(aa, mori)
+abline(h = 0, lty = 2)                                         # 画水平零线，虚线
+abline(v = 0, lty = 2)                                         # 画垂直零线，虚线
+title(paste("Moran Scatterplot I=", format(round(mori, 4))))   # 标题里显示 Moran’s I，保留 4 位小数
+# 封装作图步骤，函数内部应使用传入的数据重新算滞后
+
+# dev.off()
+
+# 封装成 moran.plot2() 函数
+moran.plot2 <- function(x, wfile){
+  xname <- deparse(substitute(x))                              # 获取传入变量的名字字符串
+  zx <- (x - mean(x)) / sd(x)
+  wzx <- lag.listw(wfile, zx)
+  morlm <- lm(wzx ~ zx)
+  aa <- morlm$coefficients[1]                                  # 截距
+  mori <- morlm$coefficient[2]                                 # 斜率/Moran’s I
+  par(pty = "s")
+  plot(zx,wzx,xlab = xname,ylab = paste("Spatial Lag of ", xname))
+  abline(aa, mori, col = 2)
+  abline(h = 0, lty = 2, col = 4)                              # 红色回归线
+  abline(v = 0, lty = 2, col = 4)                              # 蓝色虚线零线
+  title(paste("Moran Scatterplot I=", format(round(mori, 4))))
+}
+
+source("./moran.plot2.R")
+
+# jpeg(file="../fig/fig_3.4.jpg")
+
+moran.plot2(CRIME,colqueen)
+
+# dev.off()
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+[1] -1.99387e-16
+
+[1] 1
+
+Call:
+lm(formula = wzx ~ zx)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-1.05382 -0.35426 -0.04416  0.26691  1.90221
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) -0.01496    0.07765  -0.193    0.848
+zx           0.48577    0.07846   6.192 1.38e-07 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.5436 on 47 degrees of freedom
+Multiple R-squared:  0.4492,	Adjusted R-squared:  0.4375
+F-statistic: 38.34 on 1 and 47 DF,  p-value: 1.379e-07
+
+(Intercept)
+-0.01496451
+
+       zx
+0.4857709
+```
+
+:::
+
+![按回归系数绘制的标准化 Columbus CRIME 散点图](fig/ch3-results/ch3-original-11-1.svg){loading=lazy}
+
+![用 moran.plot2 绘制的标准化 Columbus CRIME 散点图](fig/ch3-results/ch3-original-11-2.svg){loading=lazy}
+
+**结果解读。** 标准化后的 CRIME 均值在舍入误差内等于 0，样本方差为 1。拟合斜率 0.4857709 与 3.3 的观测 $I$ 一致。回归摘要的 p 值来自普通最小二乘模型，空间自相关推断使用此前的 Moran 检验。
+
+
+### POLICE 的变量与权重对照
+
+```{r ch3-original-12, eval=FALSE}
+source("./moran.plot2.R")
+
+detach(columbus)
+attach(police)
+
+# jpeg(file="../fig/fig_3.5.jpg")
+
+# 用 polrook 权重和 INC 变量画标准化 Moran 散点图
+moran.plot2(INC, polrook)
+
+# dev.off()
+
+# 与 spdep 的 moran.plot 比较
+# 原始变量版
+moran.plot(INC, polrook)
+# 标准化变量版，便于和 moran.plot2 同尺度比较
+zx <- (INC - mean(INC)) / sd(INC)
+moran.plot(zx, polrook)
+
+# 并排比较
+par(mfrow = c(1, 2))
+moran.plot2(INC, polrook)
+moran.plot(zx, polrook)
+par(mfrow = c(1, 1))
+
+# 尝试其他变量
+moran.plot2(POLICE, polrook)
+moran.plot(POLICE, polrook)
+
+# 尝试其他空间权重
+## 二元权重
+polB <- nb2listw(polgal, style = "B")
+## 行标准化（polrook 默认也是 W）
+polW <- nb2listw(polgal, style = "W")
+## 其他样式，如 "C"、"U"
+polC <- nb2listw(polgal, style = "C")
+polU <- nb2listw(polgal, style = "U")
+
+moran.plot2(INC, polB)
+moran.plot2(INC, polU)
+moran.plot2(CRIME, polB)
+
+# 同时报告散点图斜率与按总权重修正后的 Moran 指数
+weights_by_style <- list(B = polB, W = polW, C = polC, U = polU)
+zinc <- as.numeric(scale(INC))
+vapply(weights_by_style, function(w) {
+  lag_inc <- lag.listw(w, zinc)
+  slope <- unname(coef(lm(lag_inc ~ zinc))[2])
+  I <- moran(zinc, w, n = length(zinc), S0 = Szero(w))$I
+  c(slope = slope, Moran_I = I)
+}, numeric(2))
+```
+
+::: r-output
+
+::: r-output-title
+运行结果
+:::
+
+```text
+                 B          W          C           U
+slope   0.46485629 0.09912832 0.09482143 0.001156359
+Moran_I 0.09482143 0.09912832 0.09482143 0.094821433
+```
+
+:::
+
+![POLICE INC，Rook W 权重，标准化散点图](fig/ch3-results/ch3-original-12-1.svg){loading=lazy}
+
+![POLICE INC，Rook W 权重，原变量散点图](fig/ch3-results/ch3-original-12-2.svg){loading=lazy}
+
+![POLICE INC，标准化变量交给 moran.plot](fig/ch3-results/ch3-original-12-3.svg){loading=lazy}
+
+![POLICE INC，两种标准化绘图方法并排比较](fig/ch3-results/ch3-original-12-4.svg){loading=lazy}
+
+![POLICE 变量，Rook W 权重，标准化散点图](fig/ch3-results/ch3-original-12-5.svg){loading=lazy}
+
+![POLICE 变量，Rook W 权重，原变量散点图](fig/ch3-results/ch3-original-12-6.svg){loading=lazy}
+
+![POLICE INC，Rook B 权重](fig/ch3-results/ch3-original-12-7.svg){loading=lazy}
+
+![POLICE INC，Rook U 权重](fig/ch3-results/ch3-original-12-8.svg){loading=lazy}
+
+![POLICE CRIME，Rook B 权重](fig/ch3-results/ch3-original-12-9.svg){loading=lazy}
+
+**结果解读。** 对 INC，B、C、U 只对整个权重矩阵作统一缩放，斜率随比例变化，按 $n/S_0$ 修正后的 $I$ 都约为 0.09482。W 按各行独立缩放，本例的 $I$ 约为 0.09913。使用教材绘图函数时，非 W 编码图题中的数值应按斜率解释，只有 $S_0=n$ 时它等于全局 $I$。
+
+
+### 项目数据的交互图
+
+此图用项目 Shapefile 构造权重，可切换变量和邻接规则。图中数值依该数据与权重计算。HH、LL 表示本地与邻域同向偏离均值，HL、LH 表示反向偏离。
+
+```{=html}
+<div class="interactive-panel" id="moran-widget">
+  <div class="ip-controls">
+    <label>变量 <select id="mw-var"><option value="crime">CRIME 犯罪率</option><option value="inc">INC 收入</option><option value="hoval">HOVAL 房价</option></select></label>
+    <label>权重 <select id="mw-w"><option value="nbq">Queen</option><option value="nbr">Rook</option></select></label>
+    <label>置换次数 <input type="range" id="mw-nsim" min="99" max="999" step="100" value="499"><span id="mw-nsim-val">499</span></label>
+    <button id="mw-run" class="btn">重新置换</button>
+  </div>
+  <div class="ip-grid">
+    <div class="ip-card"><canvas id="mw-scatter" width="520" height="460"></canvas><div class="ip-caption" id="mw-stat"></div></div>
+    <div class="ip-card"><canvas id="mw-map" width="520" height="460"></canvas><div class="ip-caption" id="mw-info">悬停散点或地图查看社区</div></div>
+  </div>
+  <div class="ip-card"><canvas id="mw-hist" width="1060" height="220"></canvas><div class="ip-caption" id="mw-hist-cap"></div></div>
+</div>
+<script defer src="fig/ch3/ch3-columbus-data.js"></script>
+<script defer src="fig/ch3/ch3-widget.js"></script>
+```
+
+## GeoDa 对照操作 {#s3.10}
+
+<span id="sec-3-10"></span><span id="局部-moran-指数与聚集图"></span>
+
+本节以仓库里的 Shapefile 为例。对照 R 和 GeoDa 时，应在两边使用同一个数据版本及邻接方案。操作路径随版本略有差异，核心是"同一数据、同一权重、同一置换次数"。分镜与原始截图见[下方 GeoDa 操作演示](#s3.workflow)：
+
+1.  打开 `data/columbus.shp`；
+2.  **Tools → Weights Manager → Create**，ID 选 `POLYID`，选 Queen contiguity，保存 `columbus-queen.gal`；
+3.  工具栏点击 Moran 散点图图标（或 **Space → Univariate Moran\'s I**），变量选 `CRIME`，权重选刚建的 Queen；
+4.  在弹出窗口设置 **999 permutations**，记录 observed I、pseudo p-value；
+5.  点击散点图中的点，地图会高亮对应社区；点击地图上的社区，散点图也会高亮；
+6.  重复第 3 步，改用 Rook 权重，比较 I 的变化。
+
+  比较项目                     GeoDa                     R（项目 Shapefile 示例）                    本章结果
+  ---------------------------- ------------------------- -------------------------------- ----------------
+  数据                         打开 `columbus.shp`       `st_read("data/columbus.shp")`   49 个社区
+  Queen 权重                   Weights Manager → Queen   `poly2nb(queen = TRUE)`          236 条有向链接
+  Rook 权重                    Weights Manager → Rook    `poly2nb(queen = FALSE)`         200 条有向链接
+  Moran\'s I（CRIME, Queen）   Moran 散点图窗口          `moran.test()`                   0.5002
+  置换检验                     999 permutations          `moran.mc(nsim = 999)`           p = 0.001
+
+::: callout
+**注意：**GeoDa 的 Moran\'s I 使用行标准化权重，和 R 的 `style = "W"` 一致；但 GeoDa 的置换次数是随机抽样，p 值可能与 R 在最后一位小数上不同，只要 I 一致、p 值都远小于 0.01 即可。
+:::
+
+<span id="s3.workflow"></span>
+
+下面每段动画演示一项 GeoDa 操作，点击播放或手动切换画面。结果解读放在对应动画之后。
+
+### 创建空间权重矩阵
+
+<section class="operation-path ch3-animation" aria-label="创建空间权重矩阵">
+
+**创建空间权重矩阵**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="打开权重管理器">
+
+<p class="path-frame-title">打开权重管理器</p>
+
+在 Tools 菜单选择 Weights Manager。
+
+![打开权重管理器](fig/ch3-annotated/w01.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="新建权重">
+
+<p class="path-frame-title">新建权重</p>
+
+点击 Create。
+
+![新建权重](fig/ch3-annotated/w02.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="设置地区 ID 与邻接">
+
+<p class="path-frame-title">设置地区 ID 与邻接</p>
+
+选择 FIPS，使用一阶 Queen 邻接。
+
+![设置地区 ID 与邻接](fig/ch3-annotated/w03.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="保存 GAL">
+
+<p class="path-frame-title">保存 GAL</p>
+
+保存为 police.gal。
+
+![保存 GAL](fig/ch3-annotated/w04.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="核对权重摘要">
+
+<p class="path-frame-title">核对权重摘要</p>
+
+打开权重属性表，查看覆盖地区和邻居数。
+
+![核对权重摘要](fig/ch3-annotated/w05.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 截图中的 Queen 图覆盖 82 个县，平均邻居数为 5.29。
+
+### 单变量 Moran 散点图
+
+<section class="operation-path ch3-animation" aria-label="单变量 Moran 散点图">
+
+**单变量 Moran 散点图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="打开 Moran 菜单">
+
+<p class="path-frame-title">打开 Moran 菜单</p>
+
+选择 Univariate Moran’s I。
+
+![打开 Moran 菜单](fig/ch3-original/m01_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="选择变量与权重">
+
+<p class="path-frame-title">选择变量与权重</p>
+
+变量设为 POLICE，权重设为 police。
+
+![选择变量与权重](fig/ch3-annotated/m01_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="绘图与查看联动">
+
+<p class="path-frame-title">绘图与查看联动</p>
+
+查看拟合线，用散点或地图选择对应县。
+
+![绘图与查看联动](fig/ch3-annotated/m01_3.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 横轴为 POLICE，纵轴为其空间滞后；截图中的全局 Moran 指数约为 0.087。四象限给出本地和邻域相对均值的方向。
+
+### 双变量 Moran 散点图
+
+<section class="operation-path ch3-animation" aria-label="双变量 Moran 散点图">
+
+**双变量 Moran 散点图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="选择双变量命令">
+
+<p class="path-frame-title">选择双变量命令</p>
+
+打开 Bivariate Moran’s I。
+
+![选择双变量命令](fig/ch3-original/m02_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="设置 X、Y 和权重">
+
+<p class="path-frame-title">设置 X、Y 和权重</p>
+
+选择 POLICE 为本地变量，POP 为邻域变量。
+
+![设置 X、Y 和权重](fig/ch3-annotated/m02_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="查看双变量散点图">
+
+<p class="path-frame-title">查看双变量散点图</p>
+
+检查结果标题和纵轴的滞后变量。
+
+![查看双变量散点图](fig/ch3-original/m02_3.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 横轴是本地 POLICE，纵轴是邻域 POP 的加权值。交换 X、Y 会改变分析问题。
+
+### 经验贝叶斯率 Moran 散点图
+
+<section class="operation-path ch3-animation" aria-label="经验贝叶斯率 Moran 散点图">
+
+**经验贝叶斯率 Moran 散点图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="选择 EB 率命令">
+
+<p class="path-frame-title">选择 EB 率命令</p>
+
+打开 Moran’s I with EB Rate。
+
+![选择 EB 率命令](fig/ch3-original/m03_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="选择事件数和基数">
+
+<p class="path-frame-title">选择事件数和基数</p>
+
+Event 设为 POLICE，Base 设为 POP。
+
+![选择事件数和基数](fig/ch3-annotated/m03_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="查看 EB 率结果">
+
+<p class="path-frame-title">查看 EB 率结果</p>
+
+读取经验贝叶斯调整后的结果。
+
+![查看 EB 率结果](fig/ch3-original/m03_3.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 率的构造使用事件数和分母，截图中的 Moran 指数约为 0.250。
+
+### 空间相关图
+
+<section class="operation-path ch3-animation" aria-label="空间相关图">
+
+**空间相关图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="打开空间相关图">
+
+<p class="path-frame-title">打开空间相关图</p>
+
+选择 Spatial Correlogram。
+
+![打开空间相关图](fig/ch3-original/c01_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="设置变量和距离分组">
+
+<p class="path-frame-title">设置变量和距离分组</p>
+
+选择 POLICE 并查看距离度量和分箱。
+
+![设置变量和距离分组](fig/ch3-annotated/c01_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="查看各距离组">
+
+<p class="path-frame-title">查看各距离组</p>
+
+读取各距离组的统计量与配对数。
+
+![查看各距离组](fig/ch3-original/c01_3.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 距离分组帮助观察关联随距离变化的趋势。
+
+### 距离散点图
+
+<section class="operation-path ch3-animation" aria-label="距离散点图">
+
+**距离散点图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="打开距离散点图">
+
+<p class="path-frame-title">打开距离散点图</p>
+
+选择 Distance Scatter Plot。
+
+![打开距离散点图](fig/ch3-original/c02_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="选择变量和距离">
+
+<p class="path-frame-title">选择变量和距离</p>
+
+核对变量距离、地理距离及设置。
+
+![选择变量和距离](fig/ch3-annotated/c02_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="查看距离散点">
+
+<p class="path-frame-title">查看距离散点</p>
+
+读取图轴和配对点数。
+
+![查看距离散点](fig/ch3-original/c02_3.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 本例 82 个县形成 3321 个不重复的县对，图上每个点对应一个县对。
+
+### 局部 Moran 与 LISA 图
+
+<section class="operation-path ch3-animation" aria-label="局部 Moran 与 LISA 图">
+
+**局部 Moran 与 LISA 图**
+
+<div class="path-frames">
+
+<section class="path-frame" data-step="选择局部 Moran">
+
+<p class="path-frame-title">选择局部 Moran</p>
+
+打开 Univariate Local Moran’s I。
+
+![选择局部 Moran](fig/ch3-annotated/l01_1.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="选择变量">
+
+<p class="path-frame-title">选择变量</p>
+
+选择 POLICE 和对应权重。
+
+![选择变量](fig/ch3-annotated/l01_2.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="选择输出窗口">
+
+<p class="path-frame-title">选择输出窗口</p>
+
+勾选显著性图与聚类图。
+
+![选择输出窗口](fig/ch3-original/l01_3.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="阅读显著性">
+
+<p class="path-frame-title">阅读显著性</p>
+
+查看置换次数和显著性分组。
+
+![阅读显著性](fig/ch3-annotated/l01_4.webp){loading=lazy}
+
+</section>
+
+<section class="path-frame" data-step="阅读聚类类型">
+
+<p class="path-frame-title">阅读聚类类型</p>
+
+对照 HH、LL、HL、LH 和显著性。
+
+![阅读聚类类型](fig/ch3-original/l01_5.webp){loading=lazy}
+
+</section>
+
+</div>
+
+</section>
+
+**结果解读。** 示例中有 6 个县在 0.05 水平下显著。先看显著性，再解释聚类方向。
+
+### 原始截图与图解索引
+
+<details id="s3.workflow.weights">
+<summary>一、创建空间权重矩阵（步骤 1--5）</summary>
+
+
+1.  **打开权重管理器：**菜单栏 `Tools → Weights Manager`；
+2.  **权重管理器窗口：**点击 `Create`；列表、属性表、Histogram / Connectivity Map / Graph 按钮；
+3.  **创建对话框：**Select ID Variable 选 `FIPS`（Columbus 用 `POLYID`），Queen contiguity，Order = 1，点击 Create；
+4.  **保存：**Save As 填 `police`，生成 `police.gal`；
+5.  **读摘要：**type queen、symmetric、82 个观测、邻居 3--9 个、平均 5.29、中位数 5.00、非零 6.45%。
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/w01.webp" loading="lazy" alt="步骤 1 · GeoDa 原始截图：Tools → Weights Manager（真实软件界面，未修改）" />
+<figcaption aria-hidden="true">步骤 1 · GeoDa 原始截图：Tools → Weights Manager（真实软件界面，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/w01.webp" loading="lazy" alt="步骤 1 · 辅助标注版：① Tools 菜单 ② Weights Manager（数据窗口 #obs=82）" />
+<figcaption aria-hidden="true">步骤 1 · 辅助标注版：① Tools 菜单 ② Weights Manager（数据窗口 #obs=82）</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/01-weights-manager.svg" loading="lazy" alt="步骤 1 矢量重绘 · ① Tools ② Weights Manager。原图 w01：Map - police，#obs=82。" />
+<figcaption aria-hidden="true">步骤 1 矢量重绘 · ① Tools ② Weights Manager。原图 w01：Map - police，#obs=82。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/w02.webp" loading="lazy" alt="步骤 2 · GeoDa 原始截图：Weights Manager 窗口（真实软件界面，未修改）" />
+<figcaption aria-hidden="true">步骤 2 · GeoDa 原始截图：Weights Manager 窗口（真实软件界面，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/w02.webp" loading="lazy" alt="步骤 2 · 辅助标注版：① Create ② Weights Name ③ Property/Value ④ Histogram / Connectivity Map / Graph" />
+<figcaption aria-hidden="true">步骤 2 · 辅助标注版：① Create ② Weights Name ③ Property/Value ④ Histogram / Connectivity Map / Graph</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/02-create-dialog.svg" loading="lazy" alt="步骤 2 矢量重绘 · Weights Manager：① Create ② Weights Name ③ Property/Value ④ 可视化按钮。" />
+<figcaption aria-hidden="true">步骤 2 矢量重绘 · Weights Manager：① Create ② Weights Name ③ Property/Value ④ 可视化按钮。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/w03.webp" loading="lazy" alt="步骤 3 · GeoDa 原始截图：Weights File Creation（ID = FIPS，Queen，Order 1，真实软件界面，未修改）" />
+<figcaption aria-hidden="true">步骤 3 · GeoDa 原始截图：Weights File Creation（ID = FIPS，Queen，Order 1，真实软件界面，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/w03.webp" loading="lazy" alt="步骤 3 · 辅助标注版：① Select ID Variable = FIPS ② Queen contiguity ③ Order of contiguity ④ Create" />
+<figcaption aria-hidden="true">步骤 3 · 辅助标注版：① Select ID Variable = FIPS ② Queen contiguity ③ Order of contiguity ④ Create</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/03-id-fips.svg" loading="lazy" alt="步骤 3 矢量重绘 · Weights File Creation：① ID=FIPS ② Queen ③ Order=1 ④ Create。" />
+<figcaption aria-hidden="true">步骤 3 矢量重绘 · Weights File Creation：① ID=FIPS ② Queen ③ Order=1 ④ Create。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/w04.webp" loading="lazy" alt="步骤 4 · GeoDa 原始截图：保存权重文件（Save As = police，真实软件界面，未修改）" />
+<figcaption aria-hidden="true">步骤 4 · GeoDa 原始截图：保存权重文件（Save As = police，真实软件界面，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/w04.webp" loading="lazy" alt="步骤 4 · 辅助标注版：① 提示语 ② Save As = police ③ Where（保存位置）" />
+<figcaption aria-hidden="true">步骤 4 · 辅助标注版：① 提示语 ② Save As = police ③ Where（保存位置）</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/04-save-gal.svg" loading="lazy" alt="步骤 4 矢量重绘 · 保存对话框：① 提示 ② Save As=police ③ Where → police.gal。" />
+<figcaption aria-hidden="true">步骤 4 矢量重绘 · 保存对话框：① 提示 ② Save As=police ③ Where → police.gal。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/w05.webp" loading="lazy" alt="步骤 5 · GeoDa 原始截图：权重摘要（police，82 观测，平均 5.29 邻居，真实软件界面，未修改）" />
+<figcaption aria-hidden="true">步骤 5 · GeoDa 原始截图：权重摘要（police，82 观测，平均 5.29 邻居，真实软件界面，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/w05.webp" loading="lazy" alt="步骤 5 · 辅助标注版：① 权重 police ② 设定信息（queen / symmetric / police.gal / FIPS / order 1）③ 统计量（82 观测，3–9 邻居，均值 5.29）" />
+<figcaption aria-hidden="true">步骤 5 · 辅助标注版：① 权重 police ② 设定信息（queen / symmetric / police.gal / FIPS / order 1）③ 统计量（82 观测，3–9 邻居，均值 5.29）</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/05-weight-summary.svg" loading="lazy" alt="步骤 5 矢量重绘 · 权重摘要：① police ② 设定 ③ 统计量（逐项取自原图）。" />
+<figcaption aria-hidden="true">步骤 5 矢量重绘 · 权重摘要：① police ② 设定 ③ 统计量（逐项取自原图）。</figcaption>
+</figure>
+
+
+</details>
+
+<details id="s3.workflow.moran">
+<summary>二、绘制全局 Moran 散点图（步骤 6--12）</summary>
+
+
+6.  **工具栏图标：**点击 Moran Scatter Plot 图标（悬停提示），或从下拉菜单选 `Univariate Moran's I`；
+7.  **选择变量与权重：**First Variable (X) 选 `POLICE`，Weights 选 `police`，点 OK；
+8.  **读取结果：**窗口标题 `Moran's I (police): POLICE`，`Moran's I: 0.087`；横轴 POLICE，纵轴 lagged POLICE；
+9.  **四象限与联动：**HH/LL 为相似聚集，HL/LH 为空间离群；框选散点地图同步高亮（原图底部 #selected=1）；
+10. **双变量：**`Bivariate Moran's I`，X = POLICE，Y = POP，结果标题 POLICE and lagged POP，I = 0.087；
+11. **EB 率：**`Moran's I with EB Rate`，Event = POLICE，Base = POP，结果 I = 0.250；
+12. **相关图与距离散点图：**Spatial Correlogram（POLICE，Euclidean，10 bins，3321 对）与 Distance Scatter Plot（POLICE，3321 点）。
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/m00.webp" loading="lazy" alt="步骤 6a · GeoDa 原始截图：工具栏 Moran Scatter Plot 图标（真实软件界面，未修改）" />
+<figcaption aria-hidden="true">步骤 6a · GeoDa 原始截图：工具栏 Moran Scatter Plot 图标（真实软件界面，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/m00.webp" loading="lazy" alt="步骤 6a · 辅助标注版：① 工具栏 Moran Scatter Plot 图标（悬停提示）" />
+<figcaption aria-hidden="true">步骤 6a · 辅助标注版：① 工具栏 Moran Scatter Plot 图标（悬停提示）</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/06-moran-icon.svg" loading="lazy" alt="步骤 6 矢量重绘 · ① Moran Scatter Plot 图标 ② 下拉菜单其余三项（Bivariate / Differential / EB Rate）。" />
+<figcaption aria-hidden="true">步骤 6 矢量重绘 · ① Moran Scatter Plot 图标 ② 下拉菜单其余三项（Bivariate / Differential / EB Rate）。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/m01_1.webp" loading="lazy" alt="步骤 6b · GeoDa 原始截图：工具栏下拉菜单（Univariate / Bivariate / Differential Moran&#39;s I，Moran&#39;s I with EB Rate，未修改）" />
+<figcaption aria-hidden="true">步骤 6b · GeoDa 原始截图：工具栏下拉菜单（Univariate / Bivariate / Differential Moran's I，Moran's I with EB Rate，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/m01_2.webp" loading="lazy" alt="步骤 7 · GeoDa 原始截图：Variable Settings（First Variable = POLICE，Weights = police，未修改）" />
+<figcaption aria-hidden="true">步骤 7 · GeoDa 原始截图：Variable Settings（First Variable = POLICE，Weights = police，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/m01_2.webp" loading="lazy" alt="步骤 7 · 辅助标注版：① First Variable (X) = POLICE ② Weights = police ③ OK" />
+<figcaption aria-hidden="true">步骤 7 · 辅助标注版：① First Variable (X) = POLICE ② Weights = police ③ OK</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/07-univariate-dialog.svg" loading="lazy" alt="步骤 7 矢量重绘 · Variable Settings：① POLICE ② Weights=police ③ OK。" />
+<figcaption aria-hidden="true">步骤 7 矢量重绘 · Variable Settings：① POLICE ② Weights=police ③ OK。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/m01_3.webp" loading="lazy" alt="步骤 8 · GeoDa 原始截图：Moran&#39;s I (police): POLICE 结果（Moran&#39;s I: 0.087，未修改）" />
+<figcaption aria-hidden="true">步骤 8 · GeoDa 原始截图：Moran's I (police): POLICE 结果（Moran's I: 0.087，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/m01_3.webp" loading="lazy" alt="步骤 8 · 辅助标注版：① 标题 ② Moran&#39;s I: 0.087 ③ 纵轴 lagged POLICE ④ 横轴 POLICE" />
+<figcaption aria-hidden="true">步骤 8 · 辅助标注版：① 标题 ② Moran's I: 0.087 ③ 纵轴 lagged POLICE ④ 横轴 POLICE</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/08-moran-result.svg" loading="lazy" alt="步骤 8 矢量重绘 · ① 标题 ② I = 0.087 ③ lagged POLICE ④ POLICE（点位为示意）。" />
+<figcaption aria-hidden="true">步骤 8 矢量重绘 · ① 标题 ② I = 0.087 ③ lagged POLICE ④ POLICE（点位为示意）。</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/09-linked-highlight.svg" loading="lazy" alt="步骤 9 矢量重绘 · 四象限含义（HH/LL/HL/LH）与联动选择说明；本步无独立截图，操作在步骤 8 窗口内完成。" />
+<figcaption aria-hidden="true">步骤 9 矢量重绘 · 四象限含义（HH/LL/HL/LH）与联动选择说明；本步无独立截图，操作在步骤 8 窗口内完成。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/m02_1.webp" loading="lazy" alt="步骤 10a · GeoDa 原始截图：下拉菜单选择 Bivariate Moran&#39;s I（未修改）" />
+<figcaption aria-hidden="true">步骤 10a · GeoDa 原始截图：下拉菜单选择 Bivariate Moran's I（未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/m02_2.webp" loading="lazy" alt="步骤 10b · GeoDa 原始截图：Bivariate Moran Variable Settings（X = POLICE，Y = POP，Weights = police，未修改）" />
+<figcaption aria-hidden="true">步骤 10b · GeoDa 原始截图：Bivariate Moran Variable Settings（X = POLICE，Y = POP，Weights = police，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/m02_2.webp" loading="lazy" alt="步骤 10b · 辅助标注版：① First Variable (X) = POLICE ② Second Variable (Y) = POP ③ Weights = police ④ OK" />
+<figcaption aria-hidden="true">步骤 10b · 辅助标注版：① First Variable (X) = POLICE ② Second Variable (Y) = POP ③ Weights = police ④ OK</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/10-bivariate.svg" loading="lazy" alt="步骤 10 矢量重绘 · Bivariate Moran：① POLICE ② POP ③ Weights ④ OK；结果标题 POLICE and lagged POP，I = 0.087。" />
+<figcaption aria-hidden="true">步骤 10 矢量重绘 · Bivariate Moran：① POLICE ② POP ③ Weights ④ OK；结果标题 POLICE and lagged POP，I = 0.087。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/m02_3.webp" loading="lazy" alt="步骤 10c · GeoDa 原始截图：Bivariate Moran&#39;s I (police): POLICE and lagged POP 结果（I = 0.087，未修改）" />
+<figcaption aria-hidden="true">步骤 10c · GeoDa 原始截图：Bivariate Moran's I (police): POLICE and lagged POP 结果（I = 0.087，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/m03_1.webp" loading="lazy" alt="步骤 11a · GeoDa 原始截图：下拉菜单选择 Moran&#39;s I with EB Rate（未修改）" />
+<figcaption aria-hidden="true">步骤 11a · GeoDa 原始截图：下拉菜单选择 Moran's I with EB Rate（未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/m03_2.webp" loading="lazy" alt="步骤 11b · GeoDa 原始截图：Empirical Bayes Rate Standardization Variables（Event = POLICE，Base = POP，未修改）" />
+<figcaption aria-hidden="true">步骤 11b · GeoDa 原始截图：Empirical Bayes Rate Standardization Variables（Event = POLICE，Base = POP，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/m03_2.webp" loading="lazy" alt="步骤 11b · 辅助标注版：① Event Variable = POLICE ② Base Variable = POP ③ Weights = police ④ OK" />
+<figcaption aria-hidden="true">步骤 11b · 辅助标注版：① Event Variable = POLICE ② Base Variable = POP ③ Weights = police ④ OK</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/11-eb-rate.svg" loading="lazy" alt="步骤 11 矢量重绘 · EB Rate：① Event=POLICE ② Base=POP ③ Weights ④ OK；结果 I = 0.250。" />
+<figcaption aria-hidden="true">步骤 11 矢量重绘 · EB Rate：① Event=POLICE ② Base=POP ③ Weights ④ OK；结果 I = 0.250。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/m03_3.webp" loading="lazy" alt="步骤 11c · GeoDa 原始截图：Emp Bayes Rate Std Moran&#39;s I (police): POLICE / POP 结果（I = 0.250，未修改）" />
+<figcaption aria-hidden="true">步骤 11c · GeoDa 原始截图：Emp Bayes Rate Std Moran's I (police): POLICE / POP 结果（I = 0.250，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/c01_1.webp" loading="lazy" alt="步骤 12a-1 · GeoDa 原始截图：下拉菜单选择 Spatial Correlogram（未修改）" />
+<figcaption aria-hidden="true">步骤 12a-1 · GeoDa 原始截图：下拉菜单选择 Spatial Correlogram（未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/c01_2.webp" loading="lazy" alt="步骤 12a-2 · GeoDa 原始截图：Correlogram Parameters（POLICE，Euclidean，10 bins，All Pairs 3321，未修改）" />
+<figcaption aria-hidden="true">步骤 12a-2 · GeoDa 原始截图：Correlogram Parameters（POLICE，Euclidean，10 bins，All Pairs 3321，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/c01_2.webp" loading="lazy" alt="步骤 12a-2 · 辅助标注版：① Variable = POLICE ② Distance = Euclidean ③ Number Bins = 10 ④ Apply" />
+<figcaption aria-hidden="true">步骤 12a-2 · 辅助标注版：① Variable = POLICE ② Distance = Euclidean ③ Number Bins = 10 ④ Apply</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/12a-correlogram.svg" loading="lazy" alt="步骤 12a 矢量重绘 · Correlogram Parameters：① POLICE ② Euclidean ③ 10 bins ④ Apply；结果图 c01_3 横轴 Euclidean Distance 0.5–4.7。" />
+<figcaption aria-hidden="true">步骤 12a 矢量重绘 · Correlogram Parameters：① POLICE ② Euclidean ③ 10 bins ④ Apply；结果图 c01_3 横轴 Euclidean Distance 0.5–4.7。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/c01_3.webp" loading="lazy" alt="步骤 12a-3 · GeoDa 原始截图：Correlogram - POLICE - all pairs 结果（未修改）" />
+<figcaption aria-hidden="true">步骤 12a-3 · GeoDa 原始截图：Correlogram - POLICE - all pairs 结果（未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/c02_1.webp" loading="lazy" alt="步骤 12b-1 · GeoDa 原始截图：下拉菜单选择 Distance Scatter Plot（未修改）" />
+<figcaption aria-hidden="true">步骤 12b-1 · GeoDa 原始截图：下拉菜单选择 Distance Scatter Plot（未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/c02_2.webp" loading="lazy" alt="步骤 12b-2 · GeoDa 原始截图：Distance Scatter Plot 设置（Variable Distance / Geographic Distance，未修改）" />
+<figcaption aria-hidden="true">步骤 12b-2 · GeoDa 原始截图：Distance Scatter Plot 设置（Variable Distance / Geographic Distance，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/c02_2.webp" loading="lazy" alt="步骤 12b-2 · 辅助标注版：① Select Variables ② Variable Distance ③ Geographic Distance ④ Apply" />
+<figcaption aria-hidden="true">步骤 12b-2 · 辅助标注版：① Select Variables ② Variable Distance ③ Geographic Distance ④ Apply</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/12b-distance-scatter.svg" loading="lazy" alt="步骤 12b 矢量重绘 · Distance Scatter Plot：① 选变量 ② Variable Distance ③ Geographic Distance ④ Apply；结果标题 POLICE (3321 data points)。" />
+<figcaption aria-hidden="true">步骤 12b 矢量重绘 · Distance Scatter Plot：① 选变量 ② Variable Distance ③ Geographic Distance ④ Apply；结果标题 POLICE (3321 data points)。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/c02_3.webp" loading="lazy" alt="步骤 12b-3 · GeoDa 原始截图：Distance Scatter Plot: POLICE (3321 data points) 结果（未修改）" />
+<figcaption aria-hidden="true">步骤 12b-3 · GeoDa 原始截图：Distance Scatter Plot: POLICE (3321 data points) 结果（未修改）</figcaption>
+</figure>
+
+
+</details>
+
+<details id="s3.workflow.lisa">
+<summary>三、Cluster Maps 局部 LISA（步骤 13--16）</summary>
+
+
+13. **局部菜单：**工具栏局部 Moran 图标下拉菜单，第 1 项 `Univariate Local Moran's I`；下面还有 Median / Bivariate / Differential / EB Rate / Local G / G\* / Geary / Quantile LISA / Neighbor Match 等；
+14. **参数与窗口：**选变量与权重；在 `What windows to open?` 勾选 Significance Map、Cluster Map（可加 Moran Scatter Plot），点 OK；
+15. **读结果：**标题含 `(999 perm)`；显著性图 Not Significant 76、p=0.05 共 6；聚类图 HH 3、LL 0、LH 2、HL 1（p≤0.05）；
+16. **其他方法：**操作相同，结果读数见步骤 16 汇总表。
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l01_1.webp" loading="lazy" alt="步骤 13 · GeoDa 原始截图：局部 Moran 下拉菜单（Univariate Local Moran&#39;s I 等 14 项，未修改）" />
+<figcaption aria-hidden="true">步骤 13 · GeoDa 原始截图：局部 Moran 下拉菜单（Univariate Local Moran's I 等 14 项，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/l01_1.webp" loading="lazy" alt="步骤 13 · 辅助标注版：① 工具栏局部 Moran 图标 ② 下拉菜单第 1 项 Univariate Local Moran&#39;s I" />
+<figcaption aria-hidden="true">步骤 13 · 辅助标注版：① 工具栏局部 Moran 图标 ② 下拉菜单第 1 项 Univariate Local Moran's I</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/13-local-moran-menu.svg" loading="lazy" alt="步骤 13 矢量重绘 · ① 图标 ② 下拉菜单 14 项；本章主示范 Univariate Local Moran&#39;s I。" />
+<figcaption aria-hidden="true">步骤 13 矢量重绘 · ① 图标 ② 下拉菜单 14 项；本章主示范 Univariate Local Moran's I。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l01_2.webp" loading="lazy" alt="步骤 14a · GeoDa 原始截图：Local Moran Variable Settings（未修改）" />
+<figcaption aria-hidden="true">步骤 14a · GeoDa 原始截图：Local Moran Variable Settings（未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/l01_2.webp" loading="lazy" alt="步骤 14a · 辅助标注版：① First Variable ② Weights ③ OK" />
+<figcaption aria-hidden="true">步骤 14a · 辅助标注版：① First Variable ② Weights ③ OK</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/14-local-moran-dialog.svg" loading="lazy" alt="步骤 14 矢量重绘 · 左：l01_2 变量/权重/OK；右：l01_3 What windows to open?（① 勾选窗口 ② OK）。" />
+<figcaption aria-hidden="true">步骤 14 矢量重绘 · 左：l01_2 变量/权重/OK；右：l01_3 What windows to open?（① 勾选窗口 ② OK）。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l01_3.webp" loading="lazy" alt="步骤 14b · GeoDa 原始截图：What windows to open?（Significance Map / Cluster Map / Moran Scatter Plot，未修改）" />
+<figcaption aria-hidden="true">步骤 14b · GeoDa 原始截图：What windows to open?（Significance Map / Cluster Map / Moran Scatter Plot，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l01_4.webp" loading="lazy" alt="步骤 15a · GeoDa 原始截图：LISA Significance Map: police, I_POLICE (999 perm)（Not Sig 76 / p=0.05 6，未修改）" />
+<figcaption aria-hidden="true">步骤 15a · GeoDa 原始截图：LISA Significance Map: police, I_POLICE (999 perm)（Not Sig 76 / p=0.05 6，未修改）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-annotated/l01_4.webp" loading="lazy" alt="步骤 15a · 辅助标注版：① 标题含 (999 perm) ② 图例 Not Significant (76) / p=0.05 (6) / p=0.01 (0) / p=0.001 (0)" />
+<figcaption aria-hidden="true">步骤 15a · 辅助标注版：① 标题含 (999 perm) ② 图例 Not Significant (76) / p=0.05 (6) / p=0.01 (0) / p=0.001 (0)</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/15-lisa-result.svg" loading="lazy" alt="步骤 15 矢量重绘 · 左：LISA Significance Map（76 / 6 / 0 / 0）；右：LISA Cluster Map（Not Sig 76、HH 3、LL 0、LH 2、HL 1）。" />
+<figcaption aria-hidden="true">步骤 15 矢量重绘 · 左：LISA Significance Map（76 / 6 / 0 / 0）；右：LISA Cluster Map（Not Sig 76、HH 3、LL 0、LH 2、HL 1）。</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l01_5.webp" loading="lazy" alt="步骤 15b · GeoDa 原始截图：LISA Cluster Map: police, I_POLICE (999 perm)（HH 3、LL 0、LH 2、HL 1，未修改）" />
+<figcaption aria-hidden="true">步骤 15b · GeoDa 原始截图：LISA Cluster Map: police, I_POLICE (999 perm)（HH 3、LL 0、LH 2、HL 1，未修改）</figcaption>
+</figure>
+
+<figure class="figure">
+<img src="fig/ch3-workflow/16-other-clusters.svg" loading="lazy" alt="步骤 16 矢量重绘 · 其余 LISA 方法真实读数汇总表（取自 l02–l11 各组结果截图图例）。" />
+<figcaption aria-hidden="true">步骤 16 矢量重绘 · 其余 LISA 方法真实读数汇总表（取自 l02–l11 各组结果截图图例）。</figcaption>
+</figure>
+
+补充图组 A：Bivariate Local Moran\'s I（5 张原图）
+
+研究两个变量（POLICE 与 POP）的局部空间关联。结果读数：显著性图 Not Sig 74 / p=0.05 共 7 / p=0.01 共 1；聚类图 HH 3、LL 1、LH 3、HL 1。以下均为未修改的 GeoDa 原图。
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l02_1.webp" loading="lazy" alt="Bivariate Local Moran&#39;s I · 1 下拉菜单选择绘制" />
+<figcaption aria-hidden="true">Bivariate Local Moran's I · 1 下拉菜单选择绘制</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l02_2.webp" loading="lazy" alt="Bivariate Local Moran&#39;s I · 2 变量设置（X、Y 与权重）" />
+<figcaption aria-hidden="true">Bivariate Local Moran's I · 2 变量设置（X、Y 与权重）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l02_3.webp" loading="lazy" alt="Bivariate Local Moran&#39;s I · 3 What windows to open?" />
+<figcaption aria-hidden="true">Bivariate Local Moran's I · 3 What windows to open?</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l02_4.webp" loading="lazy" alt="Bivariate Local Moran&#39;s I · 4 BiLISA Significance Map（999 perm）" />
+<figcaption aria-hidden="true">Bivariate Local Moran's I · 4 BiLISA Significance Map（999 perm）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l02_5.webp" loading="lazy" alt="Bivariate Local Moran&#39;s I · 4 BiLISA Cluster Map（999 perm）" />
+<figcaption aria-hidden="true">Bivariate Local Moran's I · 4 BiLISA Cluster Map（999 perm）</figcaption>
+</figure>
+
+补充图组 B：Local G 与 Local G\*（各 5 张原图）
+
+Getis-Ord G / G\* 识别局部高值（High）或低值（Low）聚集，结果标题注明 row-standardized W。读数：两者均为 Not Sig 76 / p=0.05 共 6；High 5、Low 1。
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l03_1.webp" loading="lazy" alt="Local G · 1 下拉菜单选择" />
+<figcaption aria-hidden="true">Local G · 1 下拉菜单选择</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l03_2.webp" loading="lazy" alt="Local G · 2 变量设置" />
+<figcaption aria-hidden="true">Local G · 2 变量设置</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l03_3.webp" loading="lazy" alt="Local G · 3 What windows to open?（row-standardized weights）" />
+<figcaption aria-hidden="true">Local G · 3 What windows to open?（row-standardized weights）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l03_4.webp" loading="lazy" alt="Local G · 4 Gi Significance Map（999 perm）" />
+<figcaption aria-hidden="true">Local G · 4 Gi Significance Map（999 perm）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l03_5.webp" loading="lazy" alt="Local G · 4 Gi Cluster Map（High 5、Low 1）" />
+<figcaption aria-hidden="true">Local G · 4 Gi Cluster Map（High 5、Low 1）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l04_1.webp" loading="lazy" alt="Local G* · 1 下拉菜单选择" />
+<figcaption aria-hidden="true">Local G* · 1 下拉菜单选择</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l04_2.webp" loading="lazy" alt="Local G* · 2 变量设置" />
+<figcaption aria-hidden="true">Local G* · 2 变量设置</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l04_3.webp" loading="lazy" alt="Local G* · 3 What windows to open?" />
+<figcaption aria-hidden="true">Local G* · 3 What windows to open?</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l04_4.webp" loading="lazy" alt="Local G* · 4 Gi* Significance Map（999 perm）" />
+<figcaption aria-hidden="true">Local G* · 4 Gi* Significance Map（999 perm）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l04_5.webp" loading="lazy" alt="Local G* · 4 Gi* Cluster Map（High 5、Low 1）" />
+<figcaption aria-hidden="true">Local G* · 4 Gi* Cluster Map（High 5、Low 1）</figcaption>
+</figure>
+
+补充图组 C：Univariate Local Geary 与 Multivariate Local Geary（各 5 张原图）
+
+Local Geary 衡量局部地区与邻居的差异。读数：Univariate 显著性 Not Sig 75 / p=0.05 共 7，聚类 HH 1、LL 1、Other Positive 0、Negative 5；Multivariate（POLICE/POP）Not Sig 75 / p=0.05 共 6 / p=0.01 共 1，Positive 2、Negative 5。
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l05_1.webp" loading="lazy" alt="Univariate Local Geary · 1 下拉菜单选择" />
+<figcaption aria-hidden="true">Univariate Local Geary · 1 下拉菜单选择</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l05_2.webp" loading="lazy" alt="Univariate Local Geary · 2 变量设置" />
+<figcaption aria-hidden="true">Univariate Local Geary · 2 变量设置</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l05_3.webp" loading="lazy" alt="Univariate Local Geary · 3 What windows to open?" />
+<figcaption aria-hidden="true">Univariate Local Geary · 3 What windows to open?</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l05_4.webp" loading="lazy" alt="Univariate Local Geary · 4 Local Geary Significance Map（999 perm）" />
+<figcaption aria-hidden="true">Univariate Local Geary · 4 Local Geary Significance Map（999 perm）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l05_5.webp" loading="lazy" alt="Univariate Local Geary · 4 Local Geary Cluster Map（Negative 5）" />
+<figcaption aria-hidden="true">Univariate Local Geary · 4 Local Geary Cluster Map（Negative 5）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l07_1.webp" loading="lazy" alt="Multivariate Local Geary · 1 下拉菜单选择" />
+<figcaption aria-hidden="true">Multivariate Local Geary · 1 下拉菜单选择</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l07_2.webp" loading="lazy" alt="Multivariate Local Geary · 2 Multi-Variable Settings（POLICE、POP）" />
+<figcaption aria-hidden="true">Multivariate Local Geary · 2 Multi-Variable Settings（POLICE、POP）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l07_3.webp" loading="lazy" alt="Multivariate Local Geary · 3 What windows to open?" />
+<figcaption aria-hidden="true">Multivariate Local Geary · 3 What windows to open?</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l07_4.webp" loading="lazy" alt="Multivariate Local Geary · 4 Local Geary Significance Map（999 perm）" />
+<figcaption aria-hidden="true">Multivariate Local Geary · 4 Local Geary Significance Map（999 perm）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l07_5.webp" loading="lazy" alt="Multivariate Local Geary · 4 Local Geary Cluster Map（Positive 2、Negative 5）" />
+<figcaption aria-hidden="true">Multivariate Local Geary · 4 Local Geary Cluster Map（Positive 2、Negative 5）</figcaption>
+</figure>
+
+补充图组 D：Local Moran\'s I with EB Rate（5 张原图）
+
+对经验贝叶斯率做局部 Moran\'s I。读数：显著性 Not Sig 66 / p=0.05 共 11 / p=0.01 共 5；聚类 HH 5、LL 8、LH 2、HL 1。
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l06_1.webp" loading="lazy" alt="Local Moran&#39;s I with EB Rate · 1 下拉菜单选择" />
+<figcaption aria-hidden="true">Local Moran's I with EB Rate · 1 下拉菜单选择</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l06_2.webp" loading="lazy" alt="Local Moran&#39;s I with EB Rate · 2 Rates Variable Settings（Event / Base / Weights）" />
+<figcaption aria-hidden="true">Local Moran's I with EB Rate · 2 Rates Variable Settings（Event / Base / Weights）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l06_3.webp" loading="lazy" alt="Local Moran&#39;s I with EB Rate · 3 What windows to open?" />
+<figcaption aria-hidden="true">Local Moran's I with EB Rate · 3 What windows to open?</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l06_4.webp" loading="lazy" alt="Local Moran&#39;s I with EB Rate · 4 LISA Significance Map（999 perm）" />
+<figcaption aria-hidden="true">Local Moran's I with EB Rate · 4 LISA Significance Map（999 perm）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l06_5.webp" loading="lazy" alt="Local Moran&#39;s I with EB Rate · 4 LISA Cluster Map（HH 5、LL 8、LH 2、HL 1）" />
+<figcaption aria-hidden="true">Local Moran's I with EB Rate · 4 LISA Cluster Map（HH 5、LL 8、LH 2、HL 1）</figcaption>
+</figure>
+
+补充图组 E：Multivariate / Univariate Quantile LISA（各 3 张原图）
+
+分位数 LISA。读数：两张结果图均为 Not Significant 82（p=0.05 为 0），本例未检出显著县。
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l08_1.webp" loading="lazy" alt="Multivariate Quantile LISA · 1 下拉菜单选择" />
+<figcaption aria-hidden="true">Multivariate Quantile LISA · 1 下拉菜单选择</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l08_2.webp" loading="lazy" alt="Multivariate Quantile LISA · 2 对话框（Number of Quantiles 5，Select Quantile 1）" />
+<figcaption aria-hidden="true">Multivariate Quantile LISA · 2 对话框（Number of Quantiles 5，Select Quantile 1）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l08_3.webp" loading="lazy" alt="Multivariate Quantile LISA · 3 结果图（Not Significant 82）" />
+<figcaption aria-hidden="true">Multivariate Quantile LISA · 3 结果图（Not Significant 82）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l09_1.webp" loading="lazy" alt="Univariate Quantile LISA · 1 下拉菜单选择" />
+<figcaption aria-hidden="true">Univariate Quantile LISA · 1 下拉菜单选择</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l09_2.webp" loading="lazy" alt="Univariate Quantile LISA · 2 对话框（5 分位，选第 1 分位）" />
+<figcaption aria-hidden="true">Univariate Quantile LISA · 2 对话框（5 分位，选第 1 分位）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l09_3.webp" loading="lazy" alt="Univariate Quantile LISA · 3 结果图（Not Significant 82）" />
+<figcaption aria-hidden="true">Univariate Quantile LISA · 3 结果图（Not Significant 82）</figcaption>
+</figure>
+
+补充图组 F：Univariate Median Local Moran\'s I（5 张原图）
+
+基于中位数的稳健局部 Moran\'s I。读数：显著性 Not Sig 77 / p=0.05 共 4 / p=0.01 共 1；聚类 HH 1、LL 2、LH 1、HL 1。
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l10_1.webp" loading="lazy" alt="Univariate Median Local Moran&#39;s I · 1 下拉菜单选择" />
+<figcaption aria-hidden="true">Univariate Median Local Moran's I · 1 下拉菜单选择</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l10_2.webp" loading="lazy" alt="Univariate Median Local Moran&#39;s I · 2 变量设置" />
+<figcaption aria-hidden="true">Univariate Median Local Moran's I · 2 变量设置</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l10_3.webp" loading="lazy" alt="Univariate Median Local Moran&#39;s I · 3 What windows to open?" />
+<figcaption aria-hidden="true">Univariate Median Local Moran's I · 3 What windows to open?</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l10_4.webp" loading="lazy" alt="Univariate Median Local Moran&#39;s I · 4 LISA Significance Map（median，999 perm）" />
+<figcaption aria-hidden="true">Univariate Median Local Moran's I · 4 LISA Significance Map（median，999 perm）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l10_5.webp" loading="lazy" alt="Univariate Median Local Moran&#39;s I · 4 LISA Cluster Map（median，HH 1、LL 2、LH 1、HL 1）" />
+<figcaption aria-hidden="true">Univariate Median Local Moran's I · 4 LISA Cluster Map（median，HH 1、LL 2、LH 1、HL 1）</figcaption>
+</figure>
+
+补充图组 G：Local Neighbor Match Test（4 张原图）
+
+局部邻居匹配检验。读数：结果图标题 6-nn: POLICE/POP，图例 No Match 46、1 个匹配 25、2 个匹配 10、3 个匹配 1。
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l11_1.webp" loading="lazy" alt="Local Neighbor Match Test · 1 下拉菜单选择" />
+<figcaption aria-hidden="true">Local Neighbor Match Test · 1 下拉菜单选择</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l11_2.webp" loading="lazy" alt="Local Neighbor Match Test · 2 设置（6 个邻居，Euclidean，Standardize Z）" />
+<figcaption aria-hidden="true">Local Neighbor Match Test · 2 设置（6 个邻居，Euclidean，Standardize Z）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l11_3.webp" loading="lazy" alt="Local Neighbor Match Test · 3 Save Results（card、cpval）" />
+<figcaption aria-hidden="true">Local Neighbor Match Test · 3 Save Results（card、cpval）</figcaption>
+</figure>
+
+<figure class="figure comparison original-workflow">
+<img src="fig/ch3-original/l11_4.webp" loading="lazy" alt="Local Neighbor Match Test · 4 结果图（No Match 46 等）" />
+<figcaption aria-hidden="true">Local Neighbor Match Test · 4 结果图（No Match 46 等）</figcaption>
+</figure>
+
+::: callout
+**本例结果：**在 GeoDa 中创建并保存权重（police.gal，82 观测、平均 5.29 个邻居），能画出 Univariate Moran\'s I 散点图并读出 I = 0.087，能画出 LISA 显著性图与聚类图并区分 HH/LL/HL/LH（本例 76 个不显著、6 个 p≤0.05）。**注意：**截图使用 POLICE（FIPS，82 县）与 POLICE/POP 变量；本章 R 代码主要用 Columbus（POLYID，49 社区），菜单路径相同，只需替换 ID 与变量。GeoDa 的置换 p 值因随机抽样可能与 R 末位不同，只要 I 一致、p 值量级一致即可。
+:::
+
+
+</details>
+
+## 常见报错与排查 {#s3.11}
+
+<span id="sec-3-11"></span>
+
+  报错/现象                                            原因                                             修复
+  ---------------------------------------------------- ------------------------------------------------ --------------------------------------------------------------------------------
+  `Error: object 'CRIME' not found`                    没有绑定数据框，或绑定了错误的数据框             用 `col$CRIME` 写法，或 `attach(col)` 后记得 `detach()`
+  `weights: wq` 长度与数据不一致                       权重和数据行数或顺序不同                         用 `row.names = as.character(col$POLYID)` 构造，并检查 `attr(nb, "region.id")`
+  `lag.listw(CRIME, wq)` 报错                          参数顺序写反                                     正确顺序是 `lag.listw(wq, CRIME)`：先权重后变量
+  5NN 权重不对称                                       正常现象：A 的 5 个最近邻不一定包含 A            无需修复；但要知道 Moran\'s I 在非对称权重下仍可计算
+  `Error in density(morp)`                             `morp` 里混入了观测值或其他非数值元素            用 `res[-length(res)]` 去掉最后一个观测值
+  `zero.policy` 相关报错                               数据中存在没有邻居的孤岛                         设置 `zero.policy = TRUE`，并检查 `which(card(nb) == 0)`
+
+## 综合复核与小结 {#s3.12}
+
+<span id="sec-3-12"></span><span id="本章小结"></span>
+
+本章可从以下方面复核：
+
+1.  **权重对比表：**Columbus Queen 与 POLICE Rook 的链接数、平均邻居数、邻居数分布；
+2.  **检验结果表：**记录各方法的观测 I 和 p 值。解析检验另读 E(I)、方差和 Z，置换检验另读观测秩；
+3.  **POLICE 练习：**CRIME + Rook 的正态、随机化、999 次置换结果，并解释为何正态与随机化结论不同；
+4.  **两幅图：**Columbus 的 Moran 散点图（标注 I）和置换参考分布图（标注观测值）；
+5.  **300 字以内的方法说明：**说明 Moran\'s I 的含义、三种推断方式的区别，以及"空间相关不等于因果"。
+
+::: callout
+**结果解读：**能独立运行本章全部 R 代码且结果与讲义一致（置换检验允许因随机种子略有差异）；能在 GeoDa 中复现 Moran 散点图；能正确解释 I 的符号、Z 值、p 值以及空间滞后分布被压缩的原因。
+:::
+
+
+```{=html}
+<style>
+.r-output{border:1px solid #dbe4ec;border-radius:8px;margin:8px 0 20px;overflow:hidden;background:#fbfdff}
+.r-output-title{background:#eef5fb;color:#1b4f72;font-size:12.5px;font-weight:700;padding:6px 14px;border-bottom:1px solid #dbe4ec}
+.r-output details summary{padding:8px 14px;color:#1b4f72;cursor:pointer}
+.r-output pre{margin:0;background:#fbfdff;color:#1f2d3d;border-radius:0;padding:12px 16px;font-size:12.5px;line-height:1.5;white-space:pre;overflow-x:auto}
+.interactive-panel{border:1px solid #d6e2ec;border-radius:12px;padding:16px;margin:22px 0;background:#f8fbfd}
+.ip-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:12px;font-size:14px}
+.ip-controls select,.ip-controls input[type=range]{vertical-align:middle}
+.ip-controls select{padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff}
+#mw-run{background:#1779b6;color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer;font-size:13px}
+#mw-run:hover{background:#0f5f93}
+.ip-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ip-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px}
+.ip-card canvas{width:100%;height:auto;display:block}
+.ip-caption{font-size:12.5px;color:#4b5b6b;padding:6px 4px 2px}
+@media(max-width:800px){.ip-grid{grid-template-columns:1fr}}
+</style>
+```
+
+```{=html}
+<style>
+.operation-path { margin: 16px 0 25px; padding: 14px 16px; background: #edf5f9; border: 1px solid #d6e6ed; border-radius: 9px; }
+.operation-path p { margin: 0; }
+.operation-path ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); padding: 0; gap: 8px; list-style-position: inside; }
+.operation-path li { background: white; border-radius: 6px; padding: 8px; border: 1px solid #cddfe9; transition: background-color .28s, color .28s; }
+.operation-path li[aria-current="step"] { background: #165675; color: white; }
+.path-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.path-controls button { font: inherit; font-size: .88em; padding: 3px 10px; color: #154263; background: white; border: 1px solid #96b8cb; border-radius: 5px; cursor: pointer; }
+.path-controls span { font-size: .85em; }
+.path-picker { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.path-picker button { font: inherit; font-size: .8em; padding: 3px 9px; border: 1px solid #b5cddc; color: #154263; border-radius: 5px; background: white; cursor: pointer; }
+.path-picker button[aria-current="step"] { color: white; background: #165675; border-color: #165675; }
+.path-frames { margin: 12px 0; background: white; border: 1px solid #cddfe9; border-radius: 7px; }
+.path-frame { padding: 12px 15px; min-height: 258px; }
+.path-frame[hidden] { display: none !important; }
+.path-frame:not([hidden]) { animation: path-appear .35s ease-out; }
+.path-frame .path-frame-title { font-weight: 700; color: #154263; }
+.path-frame figure, .path-frame .figure, .path-frame p:has(> img) { margin: 8px 0 0; text-align: center; }
+.path-frame img { display: inline-block; max-width: 100%; height: auto; max-height: 155px; object-fit: contain; }
+.path-frame table { margin-top: 12px; font-size: .85em; }
+.path-frame pre { margin: 8px 0 0; }
+.path-controls button:disabled { opacity: .52; cursor: default; }
+.path-weight-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-top: 14px; font-size: .86em; }
+.path-weight-rules span { background: #eaf3f8; padding: 8px 10px; border-radius: 4px; }
+@keyframes path-appear { from { opacity: .32; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .path-frame:not([hidden]) { animation: none; } }
+.ch3-animation .path-frame img { max-height: min(60vh, 480px); }
+.ch3-animation .path-frame { min-height: 0; }
+</style>
+<script>
+document.querySelectorAll('.ch3-animation').forEach((path) => {
+  const frames = Array.from(path.querySelectorAll('.path-frame'));
+  const picker = document.createElement('div');
+  picker.className = 'path-picker';
+  const controls = document.createElement('div');
+  controls.className = 'path-controls';
+
+  function button(label, action) {
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.textContent = label;
+    element.addEventListener('click', action);
+    return element;
+  }
+
+  const previous = button('上一步', () => jump(index - 1));
+  const next = button('下一步', () => jump(index + 1));
+  const play = button('播放动画', toggle);
+  const status = document.createElement('span');
+  status.setAttribute('role', 'status');
+  const steps = frames.map((frame, position) => {
+    const name = frame.dataset.step;
+    const step = button(name, () => jump(position));
+    picker.append(step);
+    return step;
+  });
+  controls.append(play, previous, next, status);
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', '选择操作步骤');
+  const stage = path.querySelector('.path-frames');
+  stage.before(picker);
+  stage.after(controls);
+
+  let index = 0;
+  let timer;
+  const delay = 4500;
+
+  function render() {
+    frames.forEach((frame, position) => {
+      const active = position === index;
+      frame.hidden = !active;
+      if (active) steps[position].setAttribute('aria-current', 'step');
+      else steps[position].removeAttribute('aria-current');
+    });
+    previous.disabled = index === 0;
+    next.disabled = index === frames.length - 1;
+    status.textContent = (index + 1) + ' / ' + frames.length;
+    play.textContent = timer !== undefined ? '暂停' :
+      index === frames.length - 1 ? '重播' : index === 0 ? '播放动画' : '继续播放';
+  }
+
+  function stop() {
+    window.clearInterval(timer);
+    timer = undefined;
+  }
+
+  function jump(position) {
+    stop();
+    index = position;
+    render();
+  }
+
+  function toggle() {
+    if (timer !== undefined) {
+      stop();
+    } else {
+      if (index === frames.length - 1) index = 0;
+      timer = window.setInterval(() => {
+        index += 1;
+        if (index === frames.length - 1) stop();
+        render();
+      }, delay);
+    }
+    render();
+  }
+
+  render();
+});
+</script>
+```

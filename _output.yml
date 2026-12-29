@@ -1,0 +1,10 @@
+bookdown::gitbook:
+  css: style.css
+  split_by: chapter
+  config:
+    toc:
+      collapse: section
+    toolbar:
+      position: fixed
+    search: true
+    sharing: null
