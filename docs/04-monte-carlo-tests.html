@@ -10,13 +10,16 @@
 <main class="book-main"><article><h1 id="monte-carlo-tests">4 蒙特卡洛模拟（一）检验统计量</h1>
 <h2 id="ch4-design">4.1 目标</h2>
 <p>本章建立一个简单的蒙特卡洛模拟（Monte Carlo simulation）实验，描述莫兰指数（Moran’s I）在原假设下的分布，并比较名义与实测拒绝概率。为此，先在 R 中生成随机变量、练习基础矩阵运算，再用 spdep 为规则格网创建空间权重并转换成矩阵。所有观测均由程序生成，无需指定数据集。</p>
-<pre><code>library(spdep)
+<pre><code># 载入格网、空间权重和莫兰指数所需的函数。
+library(spdep)
 knitr::opts_chunk$set(fig.align = "center", out.width = "85%")</code></pre>
+<p>先载入 <code>spdep</code>，再统一设置本章插图的对齐和宽度。这段只准备运行环境，因此没有数值输出。</p>
 <h2 id="ch4-rng">4.2 生成随机变量</h2>
 <p>R 用同一个分布名配合四种前缀。以正态分布为例，<code>dnorm()</code> 求密度，<code>pnorm()</code> 求累积分布概率，<code>qnorm()</code> 求分位数（quantile），<code>rnorm()</code> 生成随机样本。</p>
 <h3 id="ch4-rng-example">4.2.1 例子</h3>
 <p>比较 25 个和 100,000 个标准正态观测的样本均值、标准差与总体参数。随后生成 1,000 个均值为 5、标准差为 20 的正态观测，读取第 950 个次序统计量，和理论 95% 分位数比较，再求该观测值的理论累积概率。</p>
-<pre><code>set.seed(401)
+<pre><code># 固定随机种子，使本页的抽样结果可以复现。
+set.seed(401)
 x &lt;- rnorm(25)
 c(mean = mean(x), sd = sd(x))</code></pre>
 <pre><code>##      mean        sd 
@@ -33,9 +36,11 @@ z[950]</code></pre>
 <pre><code>## [1] 37.89707</code></pre>
 <pre><code>pnorm(z[950], mean = 5, sd = 20)</code></pre>
 <pre><code>## [1] 0.960184</code></pre>
+<p>先用 <code>rnorm()</code> 分别抽取 25 个和 100,000 个值，用 <code>mean()</code> 和 <code>sd()</code> 汇总。再按指定均值和标准差抽取 1,000 个值，排序后取第 950 个，由 <code>qnorm()</code> 和 <code>pnorm()</code> 分别核对理论分位数和累积概率。25 个观测的均值约 0.144，100,000 个观测的均值约 0.001，两组标准差都接近 1。第 950 个值是从样本读取的，<code>qnorm()</code> 的结果由理论分布决定，两者的差距来自抽样波动。</p>
 <h3 id="ch4-rng-exercise">4.2.2 练习</h3>
 <p>试用 <code>runif()</code> 和 <code>rpois()</code> 生成均匀分布与泊松分布（Poisson distribution）的随机样本，画直方图或密度图，并比较样本均值、标准差与理论值。以下用 50 个 \(\lambda=2\) 的泊松观测演示。理论均值和方差均为 \(\lambda\)。</p>
-<pre><code>set.seed(403)
+<pre><code># 生成 50 个计数，再分别查看分布摘要和均值、标准差。
+set.seed(403)
 z2 &lt;- rpois(50, lambda = 2)
 summary(z2)</code></pre>
 <pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -43,14 +48,17 @@ summary(z2)</code></pre>
 <pre><code>c(mean = mean(z2), sd = sd(z2))</code></pre>
 <pre><code>##     mean       sd 
 ## 1.940000 1.420118</code></pre>
+<p><code>summary()</code> 依次给出最小值、第一四分位数、中位数、均值、第三四分位数和最大值。这次样本从 0 到 7，平均为 1.94，标准差约 1.42。理论均值为 2，理论标准差为 \(\sqrt{2}\approx1.41\)，因为标准差是方差的平方根。</p>
 <p><a href="#fig:ch4-poisson-plot">图 4.1</a> 展示各计数值的频数。</p>
 <div class="figure" style="text-align: center">
 <span id="fig:ch4-poisson-plot"></span><img src="figure/figure4_1_poisson.png" alt="泊松样本直方图（50 个观测，λ = 2）" width="85%" />
 <p class="caption">图 4.1　泊松样本直方图（50 个观测，λ = 2）</p>
 </div>
+<p>横轴是一次抽样得到的计数，纵轴是该计数出现的次数。所有柱子的频数合计为 50。</p>
 <h2 id="ch4-matrices">4.3 基础矩阵运算操作</h2>
 <p>R 默认按列填充矩阵。<code>matrix()</code> 和带维度参数的 <code>array()</code> 在此生成相同的矩阵。对长度为 5 的向量和 \(5\times5\) 矩阵，<code>*</code> 逐元素相乘，<code>%*%</code> 按矩阵乘法计算，每一行得到一个内积。</p>
-<pre><code>x &lt;- 1:5
+<pre><code># 用相同的 25 个整数构造矩阵，对照两种乘法的结果。
+x &lt;- 1:5
 A &lt;- matrix(1:25, 5, 5)
 B &lt;- array(1:25, dim = c(5, 5))
 stopifnot(identical(A, B))
@@ -68,9 +76,11 @@ A * x</code></pre>
 ## [3,]  245
 ## [4,]  260
 ## [5,]  275</code></pre>
+<p>先确认 <code>A</code> 和 <code>B</code> 的元素及维度一致。<code>A * x</code> 在每列把第 \(i\) 行乘以 \(x_i\)，例如第二行第一列是 \(2\times2=4\)，所以仍输出 5 行 5 列。<code>A %*% x</code> 把各行与 <code>x</code> 对应相乘后求和。第一行得到 \(1\times1+6\times2+11\times3+16\times4+21\times5=215\)，每行只输出一个值。</p>
 <h3 id="ch4-matrix-example">4.3.1 例子</h3>
 <p>将 30 个标准正态观测编成 \(10\times3\) 矩阵，对照列优先和行优先（<code>byrow = TRUE</code>）的结果。交叉乘积（cross-product）<code>crossprod(X)</code> 得到 \(X^\top X\)，其对角元素除以行数得到二阶原点矩。若要求样本方差，应先按列中心化，再除以 \(n-1\)。</p>
-<pre><code>values &lt;- rnorm(30)
+<pre><code># 把同一组数按两种顺序填入矩阵，再用按行填充的矩阵做交叉乘积。
+values &lt;- rnorm(30)
 X &lt;- matrix(values, 10, 3)
 head(X)</code></pre>
 <pre><code>##            [,1]       [,2]         [,3]
@@ -108,13 +118,15 @@ XtX</code></pre>
 ## [3,] -1.588225  1.366242 12.605892</code></pre>
 <pre><code>diag(XtX) / nrow(X)</code></pre>
 <pre><code>## [1] 1.0229419 0.8067592 1.2605892</code></pre>
+<p>两次 <code>head()</code> 显示同一组数在矩阵中的位置如何变化。<code>dim(X)</code> 给出 10 行、3 列，转置后为 3 行、10 列。<code>crossprod(X)</code> 的第 \(j,k\) 项是第 \(j\) 列与第 \(k\) 列逐项相乘再相加。对角线上约 10.23、8.07、12.61 分别是三列的平方和，各除以 10 得到约 1.02、0.81、1.26。</p>
 <h3 id="ch4-matrix-exercise">4.3.2 练习</h3>
 <p>另生成一个矩阵与向量，分别做逐元素乘法和矩阵乘法。计算矩阵的交叉乘积，提取对角元素并核对其对应的列平方和。</p>
 <h2 id="ch4-lattice">4.4 为栅格图创建空间权重</h2>
 <p><code>cell2nb()</code> 以行数和列数为参数，默认采用共边邻接（Rook contiguity）。共边或共顶点邻接（Queen contiguity）还纳入对角方向的单元。设置 <code>torus = TRUE</code> 使用环面边界（toroidal boundary），使格网相对的两边相接。</p>
 <h3 id="ch4-lattice-example">4.4.1 例子</h3>
 <p>创建 \(4\times4\) 的 Rook 格网，比较开放边界和环面边界下的邻居数。开放边界下角点有 2 个邻居，其他边界点有 3 个，内点有 4 个。环面边界下每个单元均有 4 个邻居。</p>
-<pre><code>rook4 &lt;- cell2nb(4, 4)
+<pre><code># 各建一个开放和环面格网，统计不同邻居数对应的单元数。
+rook4 &lt;- cell2nb(4, 4)
 rook4_torus &lt;- cell2nb(4, 4, torus = TRUE)
 table(card(rook4))</code></pre>
 <pre><code>## 
@@ -124,9 +136,11 @@ table(card(rook4))</code></pre>
 <pre><code>## 
 ##  4 
 ## 16</code></pre>
+<p><code>card()</code> 为每个单元数邻居，<code>table()</code> 汇总各计数出现多少次。输出的第一排是邻居数，第二排是单元数。开放格网有 4 个角点、8 个非角点边界单元、4 个内部单元。环面格网下 16 个单元都落在「4 个邻居」这一档。</p>
 <h3 id="ch4-lattice-exercise">4.4.2 练习</h3>
 <p>创建 \(5\times10\) 格网，比较 Rook 和 Queen 两种邻接规则，也可进一步改变格网尺寸或边界条件。</p>
-<pre><code>rook50 &lt;- cell2nb(5, 10)
+<pre><code># 固定 5×10 的格网尺寸，只更换邻接定义。
+rook50 &lt;- cell2nb(5, 10)
 queen50 &lt;- cell2nb(5, 10, type = "queen")
 table(card(rook50))</code></pre>
 <pre><code>## 
@@ -136,11 +150,13 @@ table(card(rook50))</code></pre>
 <pre><code>## 
 ##  3  5  8 
 ##  4 22 24</code></pre>
+<p>两张表的频数都加总为 50。对照相同的一组位置，4 个角点从 2 个邻居增至 3 个，22 个其他边界单元从 3 个增至 5 个，24 个内部单元从 4 个增至 8 个。增加的都是对角线方向的邻居。</p>
 <h2 id="ch4-weights">4.5 转换空间权重为矩阵</h2>
 <p><code>nb</code> 对象存储邻接关系。<code>nb2mat()</code> 将邻接关系展开为数值矩阵，使矩阵乘法可直接应用于空间权重。</p>
 <h3 id="ch4-weights-example">4.5.1 例子</h3>
 <p>把 4.4.1 节的开放 Rook 格网转换为行标准化（row standardisation）权重矩阵，查看前四行。</p>
-<pre><code>W4 &lt;- nb2mat(rook4, style = "W")
+<pre><code># 按行标准化，再打印前四个单元对应的权重。
+W4 &lt;- nb2mat(rook4, style = "W")
 W4[1:4, ]</code></pre>
 <pre><code>##           1:1       2:1       3:1       4:1 1:2       2:2       3:2 4:2 1:3 2:3
 ## 1:1 0.0000000 0.5000000 0.0000000 0.0000000 0.5 0.0000000 0.0000000 0.0   0   0
@@ -152,9 +168,11 @@ W4[1:4, ]</code></pre>
 ## 2:1   0   0   0   0   0   0
 ## 3:1   0   0   0   0   0   0
 ## 4:1   0   0   0   0   0   0</code></pre>
+<p>矩阵的行标识当前单元，列标识潜在邻居。以第一行 <code>1:1</code> 为例，<code>2:1</code> 和 <code>1:2</code> 各分到 \(1/2\)，其余位置为零，整行合计为 1。第二行有三个邻居，因此三个非零元素各为 \(1/3\)。如果控制台把表折为两段，第二段是同一批行的剩余列。</p>
 <h3 id="ch4-weights-exercise">4.5.2 练习</h3>
 <p>把 4.4.2 节的 Queen 邻接转换成矩阵，对同一随机向量比较矩阵乘法与 <code>lag.listw()</code> 计算的空间滞后（spatial lag）。两次计算保持单元次序和标准化方式一致。</p>
-<pre><code>W50 &lt;- nb2mat(queen50, style = "W")
+<pre><code># 对同一个随机向量计算两遍空间滞后，用断言检查结果。
+W50 &lt;- nb2mat(queen50, style = "W")
 x50 &lt;- rnorm(50)
 wx &lt;- unname(drop(W50 %*% x50))
 wwx &lt;- lag.listw(nb2listw(queen50, style = "W"), x50)
@@ -165,17 +183,20 @@ head(cbind(wx, wwx), 4)</code></pre>
 ## [2,]  0.408148107  0.408148107
 ## [3,] -0.051396044 -0.051396044
 ## [4,] -0.008838097 -0.008838097</code></pre>
+<p><code>W50 %*% x50</code> 对每行计算 \((Wx)_i=\sum_j w_{ij}x_j\)，也就是把邻居取值乘以各自权重再求和。<code>lag.listw()</code> 直接查邻接权重表，算的是同一个和。两列前四行逐一相同，例如第一行都约为 −0.0668。<code>stopifnot()</code> 在 50 项全部吻合时静默通过。</p>
 <h2 id="ch4-simulation">4.6 模拟实验</h2>
 <p>在原假设成立时，给定显著性水平下的拒绝概率是第一类错误率（Type I error rate）。本节固定 \(4\times4\) 的开放 Rook 格网，每次生成 16 个相互独立的标准正态观测，从而使空间无相关的原假设成立。</p>
 <h3 id="ch4-moran">4.6.1 用矩阵运算获得莫兰指数</h3>
 <p>令 \(z=y-\bar y\)，\(S_0=\sum_{i,j}w_{ij}\)。莫兰指数为 \(I=(n/S_0)(z^\top Wz)/(z^\top z)\)。本例每行权重和为 1 且无孤立单元，因此 \(S_0=n\)。</p>
-<pre><code>set.seed(402)
+<pre><code># 先中心化，再分别求加权交叉乘积和离差平方和。
+set.seed(402)
 w4 &lt;- nb2listw(rook4, style = "W")
 y &lt;- rnorm(16)
 z &lt;- y - mean(y)
 I &lt;- drop(crossprod(z, lag.listw(w4, z)) / crossprod(z))
 I</code></pre>
 <pre><code>## [1] 0.07877503</code></pre>
+<p>先从每个观测减去全体均值，得到 <code>z</code>。<code>lag.listw(w4, z)</code> 用邻居的离差算出 <code>Wz</code>。分子把每个单元的离差乘以该单元的邻居加权离差后加总，分母把离差逐个平方后加总。本例 \(n/S_0=1\)，直接相除，得到约 0.0788。</p>
 <h3 id="ch4-moments">4.6.2 莫兰指数的理论矩</h3>
 <p>在独立正态原假设下，理论矩由格网与权重决定，只需在重复循环前计算一次。令 \(S_1=\tfrac12\sum_{i,j}(w_{ij}+w_{ji})^2\)，\(S_2=\sum_i(\sum_j w_{ij}+\sum_j w_{ji})^2\)，则</p>
 <p>\[
@@ -183,7 +204,9 @@ E_0[I]=-\frac{1}{n-1},\qquad
 E_0[I^2]=\frac{n^2S_1-nS_2+3S_0^2}{(n-1)(n+1)S_0^2},\qquad
 \operatorname{Var}_0(I)=E_0[I^2]-E_0[I]^2.
 \]</p>
-<pre><code>weights &lt;- spweights.constants(w4)
+<p>先把矩阵所有权重加总得到 \(S_0\)。再对每对单元，把从 \(i\) 到 \(j\) 的权重和反向权重相加后平方，全部求和再除以 2，得到 \(S_1\)。计算 \(S_2\) 时，对每个单元先加上它的行和与列和，再平方并对全部单元求和。在这里 \(n=S_0=16\)，直接代入第一式得到 \(-1/15\)。第二式代入三个权重常数求 \(E_0[I^2]\)，再减去均值的平方得到方差。</p>
+<pre><code># 由固定权重提取常数，计算理论均值、方差和标准差。
+weights &lt;- spweights.constants(w4)
 n &lt;- weights$n
 expected &lt;- -1 / (n - 1)
 second_moment &lt;- (n^2 * weights$S1 - n * weights$S2 + 3 * weights$S0^2) /
@@ -192,9 +215,11 @@ variance &lt;- second_moment - expected^2
 c(mean = expected, variance = variance, sd = sqrt(variance))</code></pre>
 <pre><code>##        mean    variance          sd 
 ## -0.06666667  0.03483932  0.18665295</code></pre>
+<p>输出依次为理论均值约 −0.0667、方差约 0.03484 和标准差约 0.1867。均值略小于零，因此后面的标准化要减去这个负数。标准差是方差的平方根，表示同一格网下反复生成独立正态样本时，原始莫兰指数的理论波动量级。</p>
 <h3 id="ch4-inference">4.6.3 推断</h3>
 <p>用正态近似（normal approximation）将 \(Z=(I-E_0[I])/\sqrt{\operatorname{Var}_0(I)}\) 与标准正态分布比较。双侧概率为 \(2\Phi(-|Z|)\)。用同一组观测与权重检查手算结果。</p>
-<pre><code>Z &lt;- (I - expected) / sqrt(variance)
+<pre><code># 把原始莫兰指数标准化，算双侧概率，再对照包函数。
+Z &lt;- (I - expected) / sqrt(variance)
 p &lt;- 2 * pnorm(-abs(Z))
 check &lt;- moran.test(y, w4, randomisation = FALSE, alternative = "two.sided")
 stopifnot(isTRUE(all.equal(I, unname(check$estimate[1]))),
@@ -202,11 +227,13 @@ stopifnot(isTRUE(all.equal(I, unname(check$estimate[1]))),
 c(Z = Z, p = p)</code></pre>
 <pre><code>##         Z         p 
 ## 0.7792092 0.4358565</code></pre>
+<p>先用 \(I-E_0[I]\) 计算观测指数偏离理论均值的距离，再除以理论标准差。输出的 \(Z\approx0.779\) 表示高出约 0.78 个标准差。<code>pnorm(-abs(Z))</code> 求左尾概率，乘 2 合并对称的右尾，得到 \(p\approx0.436\)。在 5% 水平下，这一次没有达到拒绝条件。</p>
 <h3 id="ch4-plan">4.6.4 建立实验</h3>
 <ol><li>设定重复次数、样本量和显著性水平。</li><li>创建格网邻接，转换为空间权重列表，计算莫兰指数的理论矩。</li><li>初始化统计量和拒绝记录。每次生成一组标准正态观测，计算莫兰指数和双侧概率，保存统计量及拒绝结果。</li><li>汇总模拟均值、标准差和拒绝频率。可进一步用正态 Q–Q 图（quantile–quantile plot）和密度图观察参考分布。</li></ol>
 <h3 id="ch4-loop">4.6.5 模拟循环</h3>
 <p>重复 1,000 次。若双侧 \(p&lt;0.05\)，将该次记录为拒绝。</p>
-<pre><code>set.seed(420)
+<pre><code># 先预留两个结果向量，每轮只更新当前位置。
+set.seed(420)
 r &lt;- 1000
 crit &lt;- 0.05
 morans &lt;- numeric(r)
@@ -219,9 +246,11 @@ for (i in seq_len(r)) {
   p &lt;- 2 * pnorm(-abs(Z))
   reject[i] &lt;- p &lt; crit
 }</code></pre>
+<p>每一轮重新抽取 16 个观测，按 4.6.1 的步骤计算一次 \(I\)，按 4.6.3 的步骤计算一次双侧概率。<code>morans[i]</code> 保存该轮的指数，<code>reject[i]</code> 保存比较 <code>p &lt; crit</code> 的真假。循环只写入向量，没有即时打印。下一小节汇总全部 1,000 次结果。</p>
 <h3 id="ch4-results">4.6.6 分析结果</h3>
 <p>将模拟均值和标准差与 4.6.2 节的理论结果比较。用拒绝次数除以重复次数得到拒绝频率。如果真实拒绝概率等于名义水平 \(\alpha\)，蒙特卡洛标准误（Monte Carlo standard error）为 \(\sqrt{\alpha(1-\alpha)/r}\)。可用 \(\alpha\) 上下两个标准误作为比较尺度。译本列出的模拟结果来自另一组随机数，本页报告修正程序后按所示种子得到的结果。</p>
-<pre><code>summary(morans)</code></pre>
+<pre><code># 用同一批重复结果汇总指数分布、拒绝频率和模拟误差。
+summary(morans)</code></pre>
 <pre><code>##     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
 ## -0.69642 -0.17940 -0.05333 -0.05958  0.06493  0.40547</code></pre>
 <pre><code>round(rbind(simulated = c(mean(morans), sd(morans)),
@@ -236,17 +265,21 @@ for (i in seq_len(r)) {
 round(c(mcse = mcse, lower = crit - 2 * mcse, upper = crit + 2 * mcse), 4)</code></pre>
 <pre><code>##   mcse  lower  upper 
 ## 0.0069 0.0362 0.0638</code></pre>
+<p>1,000 个模拟指数的均值为 −0.0596，标准差为 0.1861，对应的理论值为 −0.0667 和 0.1867。逻辑值 <code>TRUE</code> 在求和时计为 1，因此 <code>sum(reject)</code> 是 54，<code>mean(reject)</code> 是 \(54/1000=5.4\%\)。按名义水平计算，标准误约为 0.69 个百分点，5% 上下各两个标准误约为 3.62% 到 6.38%，本次 5.4% 落在这个范围内。</p>
 <h3 id="ch4-sim-exercise">4.6.7 练习</h3>
 <p>将模拟步骤编成可调整格网行列数、重复次数和显著性水平的函数。材料在此改用随机化假设（randomisation assumption）下的 <code>moran.test()</code>，以 \(5\times5\) 的 Rook 格网重复 1,000 次。函数保存原始莫兰指数，并将双侧概率与给定显著性水平比较。可进一步改用 Queen 邻接、环面边界或其他抽样分布。</p>
-<pre><code>source(here::here("code", "chapter4-simulation.R"))
+<pre><code># 载入材料末尾的模拟函数并设置随机种子。
+source(here::here("code", "chapter4-simulation.R"))
 set.seed(421)
 resu &lt;- sim.moran.rand(5, 5, 1000)
 c(rejected = resu$rejected, rate = resu$rej)</code></pre>
 <pre><code>## rejected     rate 
 ##   41.000    0.041</code></pre>
+<p>函数先为 25 个单元建立一次权重，每轮再抽取 25 个独立正态观测。<code>moran.test()</code> 返回原始指数和双侧概率，函数分别保存指数与拒绝记录。输出显示 1,000 次中拒绝 41 次，即 4.1%。这次的格网大小和推断方法都与 4.6.5 不同，两个拒绝率的差值不能单独归因于其中一项。</p>
 <p><a href="#fig:ch4-randomisation-plot">图 4.2</a> 展示练习中原始莫兰指数的零假设密度。</p>
 <div class="figure" style="text-align: center">
 <span id="fig:ch4-randomisation-plot"></span><img src="figure/figure4_2_moran_null.png" alt="零假设下的莫兰指数（5×5 Rook 格网，1,000 次重复）" width="85%" />
 <p class="caption">图 4.2　零假设下的莫兰指数（5×5 Rook 格网，1,000 次重复）</p>
 </div>
+<p>密度曲线将 1,000 个原始莫兰指数平滑汇总。横轴仍为莫兰指数，纵轴为密度，某段区间的曲线下面积近似表示指数落入该区间的比例。</p>
 <p>本章章节与案例顺序据材料 <code>spatial.tex</code> 第四章和 <code>code/chapter4.Rmd</code>。运行代码修正了原稿的循环赋值、负标准化统计量的双侧概率、随机化练习的拒绝判定及绘图输入。</p><p><a href="figure/figure4_1_poisson.pdf">下载图 4.1（PDF）</a> · <a href="figure/figure4_2_moran_null.pdf">下载图 4.2（PDF）</a></p></article><nav class="book-pager" aria-label="前后章"><a href="03-spatial-autocorrelation.html">← 空间自相关分析</a></nav></main></div></body></html>

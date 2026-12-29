@@ -4,7 +4,7 @@
 
 > 在线链接在 GitHub Pages 成功部署后生效。仓库已包含生成好的静态 HTML（`docs/`），无需先运行 R 即可阅读；所有公式由 MathJax v3 渲染（需联网加载 CDN）。
 
-本讲义基于 Luc Anselin 的空间数据分析与空间计量教学思路，围绕真实空间数据（Columbus、POLICE）组织 GeoDa 图形界面操作、R 代码复现、统计检验与结果解释。当前版本包含前三章，每章均提供“学习目标 → 实验步骤 → R 代码与输出 → GeoDa 对照 → 常见报错 → 作业验收”的完整闭环。
+本讲义基于 Luc Anselin 的空间数据分析与空间计量教学思路，围绕真实空间数据（Columbus、POLICE）组织 GeoDa 图形界面操作、R 代码复现、统计检验与结果解释。前三章提供 GeoDa 操作和 R 复现，第四章用 R 模拟有限格网上 Moran 指数的零假设分布和检验拒绝率。
 
 ## 章节
 
@@ -13,6 +13,7 @@
 | 第一章 | GeoDa 软件界面与基础操作（12 个功能区 + 实操验收） | [阅读第一章](https://openstat-lab.github.io/test-spatial-bookdown/01-geoda-interface.html) |
 | 第二章 | 导入空间数据与构建空间权重（Columbus / POLICE，Queen / Rook / 5NN） | [阅读第二章](https://openstat-lab.github.io/test-spatial-bookdown/02-spatial-data-weights.html) |
 | 第三章 | 空间自相关分析：全局 Moran's I、三种推断、空间滞后与 Moran 散点图 | [阅读第三章](https://openstat-lab.github.io/test-spatial-bookdown/03-spatial-autocorrelation.html) |
+| 第四章 | 蒙特卡洛模拟（一）检验统计量 | [阅读第四章](docs/04-monte-carlo-tests.html) |
 
 ## 特色
 
@@ -84,6 +85,14 @@
 | `docs/fig/ch3-annotated/` | 26 张 | **辅助标注图（非原图）** | 在对应原图上加红框编号（①②③）的阅读辅助版，**只作辅助，放在原图之后，不替代原图**。 |
 | `docs/fig/ch3-workflow/` | 17 张 | **重新绘制的 SVG 步骤示意图（非原图）** | 1100×600，可用 Inkscape 修改；编号与原图红框一一对应，字段名与数值（如 `police.gal`、Moran's I = 0.087、mean neighbors 5.29、LISA 图例 76/6/0/0 等）取自原图。 |
 | `docs/fig/ch3/` | 12 个文件 | **交互图与统计图** | `ch3-columbus.json`、`ch3-police.json`、`ch3-summary.json`、`ch3-widget.js` 及 8 张 SVG（邻接网络、Moran 散点图、置换分布、空间滞后分布等）。 |
+
+### 第四章：蒙特卡洛模拟（一）检验统计量
+
+对应 `docs/04-monte-carlo-tests.html`。从项目根目录运行 `Rscript code/figure4_1_poisson.R` 和 `Rscript code/figure4_2_moran_null.R` 可复现两张图。静态网页沿用现有目录和样式，从项目根目录运行下列命令生成，需要 R 包 knitr、htmltools、spdep、ggplot2 和 here。
+
+```r
+source("code/build-chapter4.R", encoding = "UTF-8")
+```
 
 ## 本地预览
 
