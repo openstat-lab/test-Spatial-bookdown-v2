@@ -731,6 +731,7 @@ alt="原图 01" />
 alt="SVG 重绘 01" />
 <figcaption>图 2.10 SVG 重绘 01</figcaption>
 </figure>
+<p>一条线代表一个县。沿线读 <code>POLICE</code>、<code>INC</code> 和 <code>CRIME</code> 在各自轴上的相对位置。相邻两轴之间，线束交叉越多，表示两项指标对这些县的排序越不一致。</p>
 <figure>
 <img src="fig/original-visualization/02.webp" loading="lazy"
 alt="原图 02" />
@@ -741,6 +742,7 @@ alt="原图 02" />
 alt="SVG 重绘 02" />
 <figcaption>图 2.12 SVG 重绘 02</figcaption>
 </figure>
+<p>如果图中选中了部分县，可以沿每条高亮线追踪它在各轴的位置。同一条线从高位走到低位，表示该县在两个指标上的相对排名发生变化。</p>
 <h3 id="气泡图">2.7.2 气泡图</h3>
 <p>INC × CRIME，气泡大小由 AREA 表示。</p>
 <figure>
@@ -753,6 +755,7 @@ alt="原图 03" />
 alt="SVG 重绘 03" />
 <figcaption>图 2.14 SVG 重绘 03</figcaption>
 </figure>
+<p>点在横轴和纵轴上的位置由 <code>INC</code> 与 <code>CRIME</code> 决定，泡的大小反映 <code>AREA</code>。先按位置找犯罪指标偏高的县，再看这些县的面积是否一致。</p>
 <figure>
 <img src="fig/original-visualization/04.webp" loading="lazy"
 alt="原图 04" />
@@ -763,6 +766,7 @@ alt="原图 04" />
 alt="SVG 重绘 04" />
 <figcaption>图 2.16 SVG 重绘 04</figcaption>
 </figure>
+<p>气泡之间会发生遮挡。比较两个收入和犯罪指标相近的县时，泡的大小只用于比较 <code>AREA</code>；要核对单个县的数值，应回到数据表。</p>
 <h3 id="三维散点图">2.7.3 三维散点图</h3>
 <p>INC、POLICE 与 CRIME 的三维关系。</p>
 <figure>
@@ -775,6 +779,7 @@ alt="原图 05" />
 alt="SVG 重绘 05" />
 <figcaption>图 2.18 SVG 重绘 05</figcaption>
 </figure>
+<p>一个点对应一个县的 <code>INC</code>、<code>POLICE</code> 与 <code>CRIME</code> 三项取值。沿任一轴看点云的延伸程度，可以辨认是哪个变量把几个县拉开。</p>
 <figure>
 <img src="fig/original-visualization/06.webp" loading="lazy"
 alt="原图 06" />
@@ -785,6 +790,7 @@ alt="原图 06" />
 alt="SVG 重绘 06" />
 <figcaption>图 2.20 SVG 重绘 06</figcaption>
 </figure>
+<p>切换视角后可检查屏幕上看似靠近的点是否在第三个维度上相距较远。核对时以三条轴上的取值为准。</p>
 <h3 id="散点图">2.7.4 散点图</h3>
 <p>INC 与 CRIME 的线性关系。</p>
 <figure>
@@ -797,6 +803,7 @@ alt="原图 07" />
 alt="SVG 重绘 07" />
 <figcaption>图 2.22 SVG 重绘 07</figcaption>
 </figure>
+<p>每个点是一个县。先沿 <code>INC</code> 轴观察各收入段，再比较同一收入段内 <code>CRIME</code> 的离散程度。82 个县的 <code>CRIME</code> 从 5 到 1,739，少数极端点会拉伸该轴。</p>
 <figure>
 <img src="fig/original-visualization/08.webp" loading="lazy"
 alt="原图 08" />
@@ -807,6 +814,7 @@ alt="原图 08" />
 alt="SVG 重绘 08" />
 <figcaption>图 2.24 SVG 重绘 08</figcaption>
 </figure>
+<p>拟合线概括全部县的平均线性趋势。可同时观察中间密集点云和远离点云的县，判断拟合线是否主要受到少数高值影响。</p>
 <h3 id="散点图矩阵">2.7.5 散点图矩阵</h3>
 <p>POLICE、POP、TAX、INC、UNEMP 的成对关系。</p>
 <figure>
@@ -819,6 +827,7 @@ alt="原图 09" />
 alt="SVG 重绘 09" />
 <figcaption>图 2.26 SVG 重绘 09</figcaption>
 </figure>
+<p>同一对变量在矩阵上、下三角各出现一次，只是横纵轴互换。可先定位 <code>POLICE</code> 与 <code>POP</code> 的格子，再看它们分别和 <code>TAX</code>、<code>INC</code>、<code>UNEMP</code> 的点云形状。</p>
 <h3 id="条件地图">2.7.6 条件地图</h3>
 <p>按 INC 与 POLICE 分组观察 CRIME 分布（示意分面统计）。</p>
 <figure>
@@ -831,6 +840,7 @@ alt="原图 10" />
 alt="SVG 重绘 10" />
 <figcaption>图 2.28 SVG 重绘 10</figcaption>
 </figure>
+<p>先用各面板的 <code>INC</code>、<code>POLICE</code> 分组标签定位，再在 GeoDa 地图中用同一图例比较 <code>CRIME</code> 的高低。空白区域可能只是该县不在当前面板的组合中。</p>
 <figure>
 <img src="fig/original-visualization/11.webp" loading="lazy"
 alt="原图 11" />
@@ -841,6 +851,7 @@ alt="原图 11" />
 alt="SVG 重绘 11" />
 <figcaption>图 2.30 SVG 重绘 11</figcaption>
 </figure>
+<p>SVG 提供组内统计摘要。比较组间犯罪指标之前，先核对每组的县数，尤其是样本少的格子。县域具体在地图上的位置应读 GeoDa 原图。</p>
 <h3 id="条件散点图">2.7.7 条件散点图</h3>
 <p>按 INC 和 POLICE 三分位分组观察 UNEMP 与 TAX。</p>
 <figure>
@@ -853,6 +864,7 @@ alt="原图 12" />
 alt="SVG 重绘 12" />
 <figcaption>图 2.32 SVG 重绘 12</figcaption>
 </figure>
+<p>面板按 <code>INC</code> 和 <code>POLICE</code> 分组。在同一坐标尺度下比较 <code>UNEMP</code> 与 <code>TAX</code> 的点云方向、跨度和离群点，避免把不同组的点拼成一条组内趋势。</p>
 <h3 id="条件箱线图">2.7.8 条件箱线图</h3>
 <p>按 INC 和 POLICE 分组比较 UNEMP。</p>
 <figure>
@@ -865,6 +877,7 @@ alt="原图 13" />
 alt="SVG 重绘 13" />
 <figcaption>图 2.34 SVG 重绘 13</figcaption>
 </figure>
+<p>每个面板读同一项 <code>UNEMP</code>。箱内横线是中位数，箱体覆盖中间一半样本。比较分组时同时看中位数、箱体长度与组内样本量。</p>
 <h3 id="条件直方图">2.7.9 条件直方图</h3>
 <p>按 INC 和 POLICE 分组比较 UNEMP。</p>
 <figure>
@@ -877,6 +890,7 @@ alt="原图 14" />
 alt="SVG 重绘 14" />
 <figcaption>图 2.36 SVG 重绘 14</figcaption>
 </figure>
+<p>各柱反映当前组在失业率区间内的频数。需使用相同分箱边界比较各组。若组大小不同，比较分布形状时应看组内比例。</p>
 <h3 id="箱线图">2.7.10 箱线图</h3>
 <p>INC 的分布与离群值。</p>
 <figure>
@@ -889,6 +903,7 @@ alt="原图 15" />
 alt="SVG 重绘 15" />
 <figcaption>图 2.38 SVG 重绘 15</figcaption>
 </figure>
+<p>82 个县的 <code>INC</code> 中位数约为 7,008。箱体表示第 25 至第 75 百分位之间的范围，先与中位线一起观察收入分布的集中程度。</p>
 <figure>
 <img src="fig/original-visualization/16.webp" loading="lazy"
 alt="原图 16" />
@@ -899,6 +914,7 @@ alt="原图 16" />
 alt="SVG 重绘 16" />
 <figcaption>图 2.40 SVG 重绘 16</figcaption>
 </figure>
+<p>箱须以外标记的县值得回查原始记录。<code>INC</code> 的最小和最大观测分别为 4,836 和 10,506；是否被标记取决于图中采用的箱须规则。</p>
 <h3 id="直方图">2.7.11 直方图</h3>
 <p>INC 的频数分布。</p>
 <figure>
@@ -911,6 +927,7 @@ alt="原图 17" />
 alt="SVG 重绘 17" />
 <figcaption>图 2.42 SVG 重绘 17</figcaption>
 </figure>
+<p>柱高表示收入落入该区间的县数。<code>INC</code> 的样本中位数约为 7,008，读图时可对照附近各箱的频数，并观察两端的稀疏程度。</p>
 <figure>
 <img src="fig/original-visualization/18.webp" loading="lazy"
 alt="原图 18" />
@@ -921,6 +938,7 @@ alt="原图 18" />
 alt="SVG 重绘 18" />
 <figcaption>图 2.44 SVG 重绘 18</figcaption>
 </figure>
+<p>改变分箱宽度或起点会改变峰形与每根柱的高度。比较两图时先核对横轴分组，再判断集中区间是否一致。</p>
 <h2 id="本章小结">2.8 本章小结</h2>
 <p>几何描述观测位于哪里，连接键指明统计值属于哪个观测，权重规则定义观测之间如何关联。只有几何、属性和权重指向同一组地区，空间滞后和
 Moran 指数才有明确解释。</p>

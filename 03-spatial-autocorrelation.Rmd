@@ -1,6 +1,6 @@
 # 空间自相关分析：Moran 指数与空间滞后 {#spatial-autocorrelation}
 
-本章回答一个核心问题：**相邻地区之间的属性值是否相似？**先用第二章建立的邻接关系构造空间权重，再计算全局 Moran\'s I，用正态、随机化与置换三种方式判断它是否显著，最后构造空间滞后变量并画出 Moran 散点图。各代码块下方展示运行结果和读法。
+本章回答一个核心问题：**如何衡量相邻地区之间的相似程度？**先用第二章建立的邻接关系构造空间权重，再计算全局 Moran\'s I，用正态、随机化与置换三种方式判断它是否显著，最后构造空间滞后变量并画出 Moran 散点图。各代码块下方展示运行结果和读法。
 
 ::: callout
 **阅读路线：**理解 listw 的六种标准化方式并构造权重 → 写出 Moran\'s I 公式 → 在 Columbus 上做正态/随机化检验 → 做置换检验 → 在 POLICE 上重复 → 构造空间滞后 → Moran 散点图 → GeoDa 对照 → 综合复核。
@@ -19,11 +19,11 @@
 5.  绘制并解读 Moran 散点图，区分四个象限的含义；
 6.  在 GeoDa 中复现 Moran 散点图与置换检验，并与 R 的结果对照。
 
-  软件/包     用途
-  ----------- ---------------------------------------------------------
-  R + sf      读取 Columbus / POLICE Shapefile，检查几何与字段
-  R + spdep   构造 `nb`、`listw`，计算 Moran\'s I、置换检验、空间滞后
-  GeoDa       可视化地图、Moran 散点图、LISA 聚类图，作为 R 的对照
+| 软件/包 | 用途 | 数据来源（说明） |
+|---|---|---|
+| R + sf | 读取和检查 Shapefile | 项目配套的 Columbus 和 POLICE 空间图层。 |
+| R + spdep | 计算莫兰指数（Moran’s I）及空间滞后 | Columbus 使用包内 `columbus` 数据和 Queen 邻接表 `col.gal.nb`。POLICE 使用配套 `police.csv` 和 Rook 邻接文件 `policerook.gal`。 |
+| GeoDa | 绘制地图、散点图和聚类图 | 使用项目配套空间图层核对 R 示例。 |
 
 ::: callout
 **数据约定：**Columbus 有 49 个社区（ID 为 `POLYID`），POLICE 有 82 个县（ID 为 `FIPSNO`）。两套数据来自不同地区，权重不能混用。配套代码保存在 `chapter3-original/code/chapter3.Rmd`。运行配套代码时以 `chapter3-original/code/` 为工作目录，运行输出使用 R 4.6.2 与 spdep 1.4-3。配套 POLICE 数据位于相对路径 `../data/police/`；网页版通过 MathJax CDN 渲染公式。
@@ -36,6 +36,8 @@
 ### nb2listw 的用法与权重编码 {#s3.3}
 
 `nb` 记录每个地区的邻居。`nb2listw()` 按指定规则附加权重，返回后续检验所用的 `listw` 对象。
+
+`help(nb2listw)` 显示参数列表和默认设置。
 
 **调用格式**
 
@@ -84,7 +86,7 @@ w_{ij}=\frac{n}{\sum_{k,l}u_{kl}}u_{ij}.$$
 
 ### Columbus 与 POLICE 的空间权重
 
-按顺序运行各代码块。Columbus 从 `spdep` 内置数据读取，POLICE 读入配套 CSV 和 Rook 邻接表。用 `packageVersion()` 检查当前安装的包版本。
+先读取两套数据及邻接表。`packageVersion("spdep")` 和 `spdep()` 都可查询版本。第一条 `c()` 用 `nrow()` 数数据表的行数，第二条用 `length()` 数邻接表的条目数，每个地区占一条。对照两组数，先检查数据和权重覆盖的地区数是否一致。
 
 ```{r ch3-original-1, eval=FALSE}
 # 先读入 police，再载入 Columbus，两个样本各用自己的权重
@@ -96,6 +98,7 @@ data(columbus)
 
 attach(columbus)
 
+spdep()
 packageVersion("spdep")
 c(Columbus = nrow(columbus), POLICE = nrow(police))
 c(Columbus_Queen = length(col.gal.nb), POLICE_Rook = length(polgal))
@@ -109,6 +112,7 @@ help(nb2listw)
 :::
 
 ```text
+[1] "spdep, version 1.4-3, 2026-11-20"
 [1] '1.4.3'
 
 Columbus   POLICE
@@ -120,7 +124,7 @@ Columbus_Queen    POLICE_Rook
 
 :::
 
-**结果解读。** 样本数与权重表地区数一一对应。Columbus 的 Queen 权重使用内置邻接表，POLICE 的 Rook 权重来自配套 GAL。帮助命令在 R 中打开函数文档，参数见上文。
+第一行是 `spdep()` 的版本及发布日期，第二行是 `packageVersion("spdep")` 的版本号。两者都指向本次使用的 1.4-3。前者是包提供的快捷函数，后者是 R 通用的版本查询函数。`data(columbus)` 载入的 `columbus` 与 `col.gal.nb` 均包含 49 个地区。`read.gal()` 将 `policerook.gal` 读成 `polgal`，其 82 条记录与 `police.csv` 的 82 行数量一致。接下来还需核对各地区的排列顺序。
 
 
 <span id="columbus-的-queen-权重对象"></span>
@@ -332,7 +336,7 @@ attr(,"comp")$d
 
 :::
 
-**结果解读。** `class()` 显示对象同时具有 `listw` 和 `nb` 类。49 个地区共有 230 条有向链接，平均每地 4.69 个邻居。W 编码下 $S_0=49$。第一行有两个邻居，各分得 0.5。
+`class(colqueen)` 显示对象有 `listw` 和 `nb` 两个类。把每个社区的邻居数加起来得到 230；互为邻居的两个社区各记一次。每个社区平均有 $230/49\approx4.69$ 个邻居。第一个社区有两个邻居，各分到 0.5。`n` 是地区数 49，`nn` 是 $49^2=2401$，即完整权重矩阵的格数（含零和对角线）。`S0` 是全部权重的和，每行合计 1，所以 `S0` 为 49，莫兰指数公式中的 $n/S_0$ 等于 1。`S1` 为 23.48489，按每对地区的往返权重计算；`S2` 为 204.6687，按各地区的行和与列和计算。两者用于计算零假设方差，公式见 3.2.1。
 
 
 **POLICE 的 Rook 权重。** `polrook` 由配套 GAL 转换，用于后续 POLICE 算例。
@@ -636,7 +640,7 @@ attr(,"comp")$d
 
 :::
 
-**结果解读。** 82 个县有 402 条有向链接，平均 4.90 个邻居。本例首县有三个邻居，权重各约为 0.3333。
+`polrook` 的 `n` 为 82，`nn` 为 $82^2=6724$。把各县的邻居数相加得到 402，平均每县约 4.90 个邻居。首县三个邻居各分到约 0.3333。各行合计为 1，因此 `S0` 为 82，计算指数时 $n/S_0=1$。`S1` 为 35.14864，`S2` 为 332.3231，两项与 `S0` 一同代入 3.2.1 的方差公式。
 
 
 ## 全局 Moran 指数与检验方法 {#s3.4}
@@ -655,7 +659,7 @@ $$I=\frac{n}{S_0}\cdot\frac{\sum_{i=1}^{n}\sum_{j=1}^{n} w_{ij}(x_i-\bar{x})(x_j
 $$I=\frac{\sum_i\sum_j w_{ij} z_i z_j}{\sum_i z_i^2},\qquad z_i=x_i-\bar{x}.$$
 :::
 
-也可以写成"空间滞后与自身的相关"：$I=\frac{\sum_i z_i (Wz)_i}{\sum_i z_i^2}$，这正是 Moran 散点图回归线的斜率（3.9 节）。
+也可以写成"空间滞后与自身的相关"：$I=\frac{\sum_i z_i (Wz)_i}{\sum_i z_i^2}$，这正是 Moran 散点图回归线的斜率（3.7 节）。
 
   I 的符号   含义                       典型空间格局
   ---------- -------------------------- --------------------------------
@@ -672,6 +676,8 @@ $$E(I)=-\frac{1}{n-1}.$$
 :::
 
 ### moran.test 的用法
+
+`help(moran.test)` 显示解析检验的参数、默认备择和返回字段。
 
 **调用格式**
 
@@ -697,11 +703,6 @@ moran.test(x, listw, randomisation = TRUE,
 | `adjust.n` | 默认从有效样本数中扣除无邻居的地区。 |
 | `drop.EI2` | 默认 `FALSE`。设为 `TRUE` 时模拟旧版 CrimeStat 的方差计算。 |
 
-计算方差还需两个权重常数。设 $r_i^{(W)}$ 与 $c_i^{(W)}$ 分别是权重矩阵 $W$ 的第 $i$ 行与第 $i$ 列之和，则
-
-$$S_1=\frac{1}{2}\sum_{i,j}(w_{ij}+w_{ji})^2,\qquad
-S_2=\sum_i(r_i^{(W)}+c_i^{(W)})^2.$$
-
 方差有两种假设：
 
 - **正态假设（normality）**：观测值服从独立同分布的正态分布，方差只依赖权重：
@@ -716,9 +717,16 @@ $$V_N=\frac{n^2 S_1-n S_2+3S_0^2}{(n^2-1)S_0^2}-E(I)^2.$$
 $$V_R=\frac{n\big[(n^2-3n+3)S_1-nS_2+3S_0^2\big]-K\big[(n^2-n)S_1-2nS_2+6S_0^2\big]}{(n-1)(n-2)(n-3)S_0^2}-E(I)^2.$$
 :::
 
+计算方差还需两个权重常数。设 $r_i^{(W)}$ 与 $c_i^{(W)}$ 分别是权重矩阵 $W$ 的第 $i$ 行与第 $i$ 列之和，则
+
+$$S_1=\frac{1}{2}\sum_{i,j}(w_{ij}+w_{ji})^2,\qquad
+S_2=\sum_i(r_i^{(W)}+c_i^{(W)})^2.$$
+
 标准化统计量 $Z=\frac{I-E(I)}{\sqrt{V}}$ 近似服从标准正态分布，据此计算 p 值。
 
 ### moran.mc 的用法
+
+`help(moran.mc)` 显示置换次数、备择方向和 `res` 等输出字段的说明。
 
 **调用格式**
 
@@ -745,8 +753,10 @@ moran.mc(x, listw, nsim, zero.policy = attr(listw, "zero.policy"),
 第三种方式是**置换检验**：固定观测值集合，随机打乱地区顺序 $B$ 次，得到 $B$ 个"假"的 Moran\'s I 作为参考分布，按观测值在参考分布中的秩计算伪 p 值。右尾检验没有并列秩时可写为：
 
 ::: math-block
-$$p=\frac{\#\{I_b \ge I_{obs}\}+1}{B+1}.$$
+$$p=\frac{\sum_{b=1}^{B}\mathbf{1}(I_b\ge I_{\mathrm{obs}})+1}{B+1}.$$
 :::
+
+指示函数 $\mathbf{1}(I_b\ge I_{\mathrm{obs}})$ 在第 $b$ 次置换的指数达到或超过观测指数时记 1，否则记 0。把这些 1 相加得到右尾次数。分子和分母各加 1，把观测结果本身计入比较。
 
 在 R 中这三种方式分别对应 `moran.test(x, listw, randomisation = FALSE)`、`moran.test(x, listw, randomisation = TRUE)` 和 `moran.mc(x, listw, nsim = B)`。注意 `moran.test()` 默认 `randomisation = TRUE` 且 `alternative = "greater"`（右尾、单侧）。
 
@@ -761,6 +771,8 @@ $$p=\frac{\#\{I_b \ge I_{obs}\}+1}{B+1}.$$
 | INC，正态双侧 | 无空间自相关，按独立同分布正态模型计算方差 | 存在正或负的空间自相关 | 3.327e-06 |
 | CRIME，随机化双侧 | 固定权重下观测值可交换 | 存在正或负的空间自相关 | 9.157e-08 |
 | CRIME，随机化右尾 | 固定权重下观测值可交换 | 存在正空间自相关 | 4.578e-08 |
+
+在这个输出块中，四段依次对应 `CRIME` 正态双侧、`INC` 正态双侧、`CRIME` 随机化双侧和 `CRIME` 随机化右尾。第二段末尾另打印 `mornorINC` 的对象类与标准化统计量。
 
 ```{r ch3-original-4, eval=FALSE}
 help(moran.test)
@@ -800,7 +812,9 @@ alternative hypothesis: two.sided
 sample estimates:
 Moran I statistic       Expectation          Variance
       0.485770914      -0.020833333       0.008860962
+```
 
+```text
 	Moran I test under normality
 
 data:  INC
@@ -816,7 +830,9 @@ Moran I statistic       Expectation          Variance
 
 Moran I statistic standard deviate
                           4.649514
+```
 
+```text
 	Moran I test under randomisation
 
 data:  CRIME
@@ -827,7 +843,9 @@ alternative hypothesis: two.sided
 sample estimates:
 Moran I statistic       Expectation          Variance
       0.485770914      -0.020833333       0.008991121
+```
 
+```text
 	Moran I test under randomisation
 
 data:  CRIME
@@ -842,10 +860,10 @@ Moran I statistic       Expectation          Variance
 
 :::
 
-**结果解读。** 输出的 `standard deviate` 是 $Z$。下方的 `Moran I statistic`、`Expectation` 和 `Variance` 分别是观察指数、零假设期望和零假设方差。`class(mornorINC)` 返回 `htest`。
+`htest` 是 R 保存假设检验结果的对象类。`class(mornorINC)` 打印类名；`mornorINC$statistic` 提取标准化统计量 $Z=4.6495$，即输出中的 `standard deviate`。对象的 `p.value` 保存 p 值，`alternative` 保存备择方向，`method` 说明检验方法，`data.name` 标明输入变量和权重。`estimate` 包含三个命名项：`Moran I statistic` 是观测指数，`Expectation` 是零假设期望，`Variance` 是零假设方差。
 
 
-固定 CRIME 与 `colqueen`，两种方差假设下观测 $I$ 约为 0.48577，期望为 $-1/48$。正态转为随机化时，方差从 0.008861 变为 0.008991，$Z$ 和 p 值随之变化。固定随机化假设，从双侧改右尾时，观测 $I$、期望、方差和 $Z$ 均不变，备择与尾概率改变。此例 $Z>0$，右尾 p 值约为双侧的一半。
+四次检验都使用 `colqueen`。在正态双侧设定下，`CRIME` 的观测指数为 0.48577，标准化统计量 $Z=5.3818$；`INC` 的观测指数为 0.41684，标准化统计量 $Z=4.6495$。两者使用相同的零假设期望 $-1/48$ 和方差 0.008861。随后固定 `CRIME` 和双侧备择，改用随机化方差，观测指数和期望相同，方差升至 0.008991，标准化统计量 $Z$ 降至 5.3427，p 值从 $7.374\times10^{-8}$ 增至 $9.157\times10^{-8}$。最后固定随机化假设，将双侧改为右尾，观测指数、期望、方差和 $Z$ 都相同，p 值只计正向一端，约为双侧的一半。四个 p 值均低于 0.05，支持 `CRIME` 和 `INC` 各自存在正空间自相关，即相似的取值有相邻倾向。
 
 ## Columbus 的置换检验与参考分布 {#s3.6}
 
@@ -942,7 +960,7 @@ alternative hypothesis: greater
 
 :::
 
-**结果解读。** 两次运行的观测 $I$ 都约为 0.48577，且大于本次各自的 99 个模拟值，所以秩均为 100，右尾 p 值均为 0.01。两个 `res` 向量的前 99 项来自不同随机序列，末项是同一个观测值。
+两次 `moran.mc()` 都返回 `htest`，其中 `statistic` 是原始观测指数（约 0.48577），`parameter` 是观测值在合并序列中的秩，`p.value` 是右尾概率。`res` 的前 99 项为置换指数，最后一项为观测指数。两次观测值都排第 100，99 次置换中没有一次达到观测值，所以右尾 p 值均为 $(0+1)/(99+1)=0.01$。在 5% 水平下支持 `CRIME` 在 `colqueen` 下呈正空间自相关。
 
 
 ### 绘制推断分布
@@ -972,9 +990,9 @@ abline(v = morpermCRIME$statistic,lwd = 2,col = 4)
 detach(columbus)
 ```
 
-![Columbus CRIME 的置换参考分布与观测指数](fig/ch3-results/ch3-original-6-1.svg){loading=lazy}
+![Columbus CRIME 的置换参考分布与观测指数](figure/figure3_1_columbus_permutation.png){#fig:ch3-permutation}
 
-**结果解读。** 直方图和密度线来自 99 个模拟值，右侧竖线是观测 $I$。观察值远离大部分模拟值，与右尾检验的结果一致。
+直方图和密度线来自 99 个模拟值，右侧竖线是观测 $I$。观察值远离大部分模拟值，与右尾检验的结果一致。
 
 
 <span id="在同一组置换下比较单侧与双侧"></span>
@@ -1005,7 +1023,7 @@ right_tail  two_sided
 
 :::
 
-**结果解读。** 相同随机种子得到同一批模拟值。右尾输出为 0.01，双侧输出为 0.00。这里的 0 是 spdep 1.4-3 双侧秩公式在观测值位于极端秩时的返回值，不能解释为零假设成立的概率为零。报告时应说明置换次数与该版本的取尾规则。
+固定随机种子可复现置换序列。两次调用共用同一个观测指数和同一批置换值，单侧与双侧的输出差别来自函数所用的取尾规则。右尾输出为 0.01，双侧输出为 0.00。这里的 0 是 spdep 1.4-3 双侧秩公式在观测值位于极端秩时的返回值，不能解释为零假设成立的概率为零。报告时应说明置换次数与该版本的取尾规则。
 
 ## POLICE 数据的空间自相关 {#s3.7}
 
@@ -1072,10 +1090,7 @@ alternative hypothesis: greater
 
 :::
 
-**结果解读。** 在 5% 水平下，正态双侧的 p 值 0.05604 略高于阈值，随机化双侧的 0.0142 低于阈值。固定种子后的置换右尾 p 值为 0.013，观测秩为 988。三种设置的观测 $I$ 均约为 0.12167。
-
-
-固定变量与权重时，正态与随机化方差的不同会改变 $Z$ 和 p 值。第三个调用使用置换秩，且备择改为右尾；比较 p 值时这两项变化都要考虑。
+三个调用都用 82 个县的 `CRIME` 和 `polrook`，观测指数均为 0.12167。正态和随机化双侧检验的零假设期望均为 $-1/81$。正态方差为 0.004919，标准化统计量 $Z=1.9108$，p 值为 0.05604，在 5% 水平下证据不足。随机化方差为 0.002987，标准化统计量 $Z=2.4522$，p 值为 0.01420，支持正空间自相关。右尾置换检验在 999 次重排与观测值组成的序列中得到第 988 秩，由 $(1000-988+1)/1000=0.013$ 得到右尾 p 值，也支持正空间自相关。与前两次相比，这个调用同时更换了参考分布和备择方向。
 
 <details id="s3.7.1">
 <summary>补充阅读：POLICE 的 5 近邻权重</summary>
@@ -1281,7 +1296,7 @@ $zero.policy
 
 :::
 
-**结果解读。** 第 1 地区的邻居为第 2、3 行，权重各 0.5。手算 CRIME 滞后得到 24.71427，与滞后矩阵第一行一致。CRIME 的原始范围约为 0.18–68.89，邻域平均后的范围约为 13.85–54.91。
+第 1 地区的邻居为第 2、3 行，权重各 0.5。手算 CRIME 滞后得到 24.71427，与滞后矩阵第一行一致。CRIME 的原始范围约为 0.18–68.89，邻域平均后的范围约为 13.85–54.91。
 
 
 ### POLICE 的空间滞后
@@ -1327,7 +1342,7 @@ detach(police)
 
 :::
 
-**结果解读。** 滞后矩阵的 V1、V2、V3 依次对应 CRIME、POLICE、INC。以 POLICE 为例，最大值从 10971 降为 3434，最小值从 49 升为 225，显示邻域平均后的范围收缩。
+滞后矩阵的 V1、V2、V3 依次对应 CRIME、POLICE、INC。以 POLICE 为例，最大值从 10971 降为 3434，最小值从 49 升为 225，显示邻域平均后的范围收缩。
 
 
 分别比较 `summary()` 中原变量和滞后变量的极差，观察邻域平均后的分布。
@@ -1370,7 +1385,7 @@ influence[influence$is_inf, c("labels", "x", "wx")]
 
 ![Columbus CRIME 的 Moran 散点图](fig/ch3-results/ch3-original-10-1.svg){loading=lazy}
 
-**结果解读。** 横轴是本地 CRIME，纵轴为邻居 CRIME 的加权平均。控制台列出的地区是影响度诊断标记点，可回到图中检查其位置。
+横轴是本地 CRIME，纵轴为邻居 CRIME 的加权平均。控制台列出的地区是影响度诊断标记点，可回到图中检查其位置。
 
 
 ### 标准化的 Moran 散点图
@@ -1473,7 +1488,7 @@ F-statistic: 38.34 on 1 and 47 DF,  p-value: 1.379e-07
 
 ![用 moran.plot2 绘制的标准化 Columbus CRIME 散点图](fig/ch3-results/ch3-original-11-2.svg){loading=lazy}
 
-**结果解读。** 标准化后的 CRIME 均值在舍入误差内等于 0，样本方差为 1。拟合斜率 0.4857709 与 3.3 的观测 $I$ 一致。回归摘要的 p 值来自普通最小二乘模型，空间自相关推断使用此前的 Moran 检验。
+标准化后的 CRIME 均值在舍入误差内等于 0，样本方差为 1。拟合斜率 0.4857709 与 3.3 的观测 $I$ 一致。回归摘要的 p 值来自普通最小二乘模型，空间自相关推断使用此前的 Moran 检验。
 
 
 ### POLICE 的变量与权重对照
@@ -1564,7 +1579,7 @@ Moran_I 0.09482143 0.09912832 0.09482143 0.094821433
 
 ![POLICE CRIME，Rook B 权重](fig/ch3-results/ch3-original-12-9.svg){loading=lazy}
 
-**结果解读。** 对 INC，B、C、U 只对整个权重矩阵作统一缩放，斜率随比例变化，按 $n/S_0$ 修正后的 $I$ 都约为 0.09482。W 按各行独立缩放，本例的 $I$ 约为 0.09913。使用教材绘图函数时，非 W 编码图题中的数值应按斜率解释，只有 $S_0=n$ 时它等于全局 $I$。
+对 INC，B、C、U 只对整个权重矩阵作统一缩放，斜率随比例变化，按 $n/S_0$ 修正后的 $I$ 都约为 0.09482。W 按各行独立缩放，本例的 $I$ 约为 0.09913。使用教材绘图函数时，非 W 编码图题中的数值应按斜率解释，只有 $S_0=n$ 时它等于全局 $I$。
 
 
 ### 项目数据的交互图
@@ -1616,7 +1631,7 @@ Moran_I 0.09482143 0.09912832 0.09482143 0.094821433
 
 <span id="s3.workflow"></span>
 
-下面每段动画演示一项 GeoDa 操作，点击播放或手动切换画面。结果解读放在对应动画之后。
+下面每段动画演示一项 GeoDa 操作，点击播放或手动切换画面。观察说明放在对应动画之后。
 
 ### 创建空间权重矩阵
 
@@ -1680,7 +1695,7 @@ Moran_I 0.09482143 0.09912832 0.09482143 0.094821433
 
 </section>
 
-**结果解读。** 截图中的 Queen 图覆盖 82 个县，平均邻居数为 5.29。
+截图中的 Queen 图覆盖 82 个县，平均邻居数为 5.29。
 
 ### 单变量 Moran 散点图
 
@@ -1724,7 +1739,7 @@ Moran_I 0.09482143 0.09912832 0.09482143 0.094821433
 
 </section>
 
-**结果解读。** 横轴为 POLICE，纵轴为其空间滞后；截图中的全局 Moran 指数约为 0.087。四象限给出本地和邻域相对均值的方向。
+横轴为 POLICE，纵轴为其空间滞后；截图中的全局 Moran 指数约为 0.087。四象限给出本地和邻域相对均值的方向。
 
 ### 双变量 Moran 散点图
 
@@ -1768,7 +1783,7 @@ Moran_I 0.09482143 0.09912832 0.09482143 0.094821433
 
 </section>
 
-**结果解读。** 横轴是本地 POLICE，纵轴是邻域 POP 的加权值。交换 X、Y 会改变分析问题。
+横轴是本地 POLICE，纵轴是邻域 POP 的加权值。交换 X、Y 会改变分析问题。
 
 ### 经验贝叶斯率 Moran 散点图
 
@@ -1812,7 +1827,7 @@ Event 设为 POLICE，Base 设为 POP。
 
 </section>
 
-**结果解读。** 率的构造使用事件数和分母，截图中的 Moran 指数约为 0.250。
+率的构造使用事件数和分母，截图中的 Moran 指数约为 0.250。
 
 ### 空间相关图
 
@@ -1856,7 +1871,7 @@ Event 设为 POLICE，Base 设为 POP。
 
 </section>
 
-**结果解读。** 距离分组帮助观察关联随距离变化的趋势。
+距离分组帮助观察关联随距离变化的趋势。
 
 ### 距离散点图
 
@@ -1900,7 +1915,7 @@ Event 设为 POLICE，Base 设为 POP。
 
 </section>
 
-**结果解读。** 本例 82 个县形成 3321 个不重复的县对，图上每个点对应一个县对。
+本例 82 个县形成 3321 个不重复的县对，图上每个点对应一个县对。
 
 ### 局部 Moran 与 LISA 图
 
@@ -1964,7 +1979,7 @@ Event 设为 POLICE，Base 设为 POP。
 
 </section>
 
-**结果解读。** 示例中有 6 个县在 0.05 水平下显著。先看显著性，再解释聚类方向。
+示例中有 6 个县在 0.05 水平下显著。先看显著性，再解释聚类方向。
 
 ### 原始截图与图解索引
 
@@ -2581,7 +2596,7 @@ Local Geary 衡量局部地区与邻居的差异。读数：Univariate 显著性
 5.  **300 字以内的方法说明：**说明 Moran\'s I 的含义、三种推断方式的区别，以及"空间相关不等于因果"。
 
 ::: callout
-**结果解读：**能独立运行本章全部 R 代码且结果与讲义一致（置换检验允许因随机种子略有差异）；能在 GeoDa 中复现 Moran 散点图；能正确解释 I 的符号、Z 值、p 值以及空间滞后分布被压缩的原因。
+能独立运行本章全部 R 代码且结果与讲义一致（置换检验允许因随机种子略有差异）；能在 GeoDa 中复现 Moran 散点图；能正确解释 I 的符号、Z 值、p 值以及空间滞后分布被压缩的原因。
 :::
 
 

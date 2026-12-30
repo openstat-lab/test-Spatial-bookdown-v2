@@ -96,6 +96,17 @@ source("code/build-chapter4.R", encoding = "UTF-8")
 
 ## 本地预览
 
+在 Windows PowerShell 中可用项目入口运行绘图和构建。某些启动环境缺少
+`PROCESSOR_ARCHITECTURE`，会导致 `cli` 3.6.6 在 R 退出时崩溃。入口仅在
+变量缺失时按系统架构补齐，并传递 R 的退出状态。
+
+```powershell
+./code/run-r.ps1 --vanilla code/figure3_1_columbus_permutation.R
+./code/run-r.ps1 --vanilla -e 'bookdown::render_book("index.Rmd", output_dir = "_book")'
+```
+
+全书构建需要可用的 Pandoc。上述命令将结果写入 `_book/`，用于本地核对。
+
 静态站点无需构建即可打开。由于交互图需要读取 `fig/ch3/*.json`，建议通过本地 HTTP 服务器访问（直接 `file://` 打开可能被浏览器同源策略拦截）：
 
 ```bash
