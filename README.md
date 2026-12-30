@@ -1,6 +1,6 @@
 # 空间计量经济学：GeoDa 与 R 实践
 
-**[📖 在线阅读讲义](https://openstat-lab.github.io/test-spatial-bookdown/)** · [第一章](https://openstat-lab.github.io/test-spatial-bookdown/01-geoda-interface.html) · [第二章](https://openstat-lab.github.io/test-spatial-bookdown/02-spatial-data-weights.html) · [第三章](https://openstat-lab.github.io/test-spatial-bookdown/03-spatial-autocorrelation.html)
+**[📖 在线阅读讲义](https://openstat-lab.github.io/test-Spatial-bookdown-v2/)** · [第一章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/01-geoda-interface.html) · [第二章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/02-spatial-data-weights.html) · [第三章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/03-spatial-autocorrelation.html)
 
 > 在线链接在 GitHub Pages 成功部署后生效。仓库已包含生成好的静态 HTML（`docs/`），无需先运行 R 即可阅读；所有公式由 MathJax v3 渲染（需联网加载 CDN）。
 
@@ -10,10 +10,10 @@
 
 | 章节 | 内容 | 在线阅读 |
 |---|---|---|
-| 第一章 | GeoDa 软件界面与基础操作（12 个功能区 + 实操验收） | [阅读第一章](https://openstat-lab.github.io/test-spatial-bookdown/01-geoda-interface.html) |
-| 第二章 | 导入空间数据与构建空间权重（Columbus / POLICE，Queen / Rook / 5NN） | [阅读第二章](https://openstat-lab.github.io/test-spatial-bookdown/02-spatial-data-weights.html) |
-| 第三章 | 空间自相关分析：全局 Moran's I、三种推断、空间滞后与 Moran 散点图 | [阅读第三章](https://openstat-lab.github.io/test-spatial-bookdown/03-spatial-autocorrelation.html) |
-| 第四章 | 蒙特卡洛模拟（一）检验统计量 | [阅读第四章](docs/04-monte-carlo-tests.html) |
+| 第一章 | GeoDa 软件界面与基础操作（12 个功能区 + 实操验收） | [阅读第一章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/01-geoda-interface.html) |
+| 第二章 | 导入空间数据与构建空间权重（Columbus / POLICE，Queen / Rook / 5NN） | [阅读第二章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/02-spatial-data-weights.html) |
+| 第三章 | 空间自相关分析：全局 Moran's I、三种推断、空间滞后与 Moran 散点图 | [阅读第三章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/03-spatial-autocorrelation.html) |
+| 第四章 | 蒙特卡洛模拟（一）检验统计量 | [阅读第四章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/04-monte-carlo-tests.html) |
 
 ## 特色
 
@@ -88,24 +88,26 @@
 
 ### 第四章：蒙特卡洛模拟（一）检验统计量
 
-对应 `docs/04-monte-carlo-tests.html`。从项目根目录运行 `Rscript code/figure4_1_poisson.R` 和 `Rscript code/figure4_2_moran_null.R` 可复现两张图。静态网页沿用现有目录和样式，从项目根目录运行下列命令生成，需要 R 包 knitr、htmltools、spdep、ggplot2 和 here。
-
-```r
-source("code/build-chapter4.R", encoding = "UTF-8")
-```
+第四章按材料顺序组织随机变量、矩阵运算、格网邻接、权重矩阵与模拟实验。4×4 Rook 格网用于正态矩主实验，5×5 格网用于随机化练习。代码窗下说明计算步骤和输出含义。[阅读第四章](docs/04-monte-carlo-tests.html)
 
 ## 本地预览
 
-在 Windows PowerShell 中可用项目入口运行绘图和构建。某些启动环境缺少
-`PROCESSOR_ARCHITECTURE`，会导致 `cli` 3.6.6 在 R 退出时崩溃。入口仅在
-变量缺失时按系统架构补齐，并传递 R 的退出状态。
+在 Windows PowerShell 中，从项目根目录使用 `code/run-r.ps1` 运行绘图与构建。脚本在缺少 `PROCESSOR_ARCHITECTURE` 时按系统架构补齐该变量，以解决 `cli` 3.6.6 退出时的访问冲突，并传递 R 的退出状态。
 
 ```powershell
 ./code/run-r.ps1 --vanilla code/figure3_1_columbus_permutation.R
+./code/run-r.ps1 --vanilla code/figure4_1_poisson.R
+./code/run-r.ps1 --vanilla code/figure4_2_moran_null.R
 ./code/run-r.ps1 --vanilla -e 'bookdown::render_book("index.Rmd", output_dir = "_book")'
 ```
 
-全书构建需要可用的 Pandoc。上述命令将结果写入 `_book/`，用于本地核对。
+绘图命令将 PDF 和 PNG 写入 `figure/`。全书构建需要 Bookdown、Pandoc 及章节所用的 R 包，生成的网页位于 `_book/`。
+
+单独刷新第四章的发布网页和目录入口时，从项目根目录运行以下命令。此命令需要 `knitr`、`htmltools`、`spdep`、`ggplot2` 和 `here`，输出写入 `docs/`。
+
+```powershell
+./code/run-r.ps1 --vanilla -e 'source("code/build-chapter4.R", encoding = "UTF-8")'
+```
 
 静态站点无需构建即可打开。由于交互图需要读取 `fig/ch3/*.json`，建议通过本地 HTTP 服务器访问（直接 `file://` 打开可能被浏览器同源策略拦截）：
 
@@ -128,13 +130,14 @@ python check-site.py
 
 ## 数据与参考
 
-- Columbus 和 POLICE 来源于团队提供的教学数据压缩包；`data/` 与 `docs/data/` 各保留一份。
+- 第三章的 Columbus 示例使用 `spdep` 内置数据 `columbus` 和 Queen 邻接表 `col.gal.nb`。POLICE 示例使用 `chapter3-original/data/police/` 中的 `police.csv` 和 `policerook.gal`。项目配套的空间图层见 `data/`。
 - 课程教学思路参考 Luc Anselin 空间数据分析与空间计量方法；**不要将观察到的空间相关直接解释为因果效应**。
 - GeoDa 界面参考：`GeoDa-original-interface-reference.pdf`（GeoDa 1.22.1）。
 - 第一章导航修复说明见 `INTERACTION-FIX.md`。
 
 ## 更新记录
 
+- 新增第四章蒙特卡洛模拟，修复 Windows R 构建退出崩溃，补充第二章 2.7 图表分析和第三章检验输出说明。
 - 新增第三章：空间自相关分析（Moran's I、正态/随机化/置换推断、空间滞后、Moran 散点图）+ 3.A 原图实操（71 张原图、26 张标注辅助图、17 张 SVG 示意图）+ 交互图。
 - 修复第三章及全站 MathJax 配置，确保行内 `\(...\)` 与行间 `\[...\]` 公式正确渲染。
 - 第二章新增 2.13 完整数据可视化（18 张原图 + 18 张 SVG）与 2.A 边界与 CSV 合并 11 步（11 张原图 + 11 张 SVG）。
