@@ -57,3 +57,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .path-weight-rules span { background: #eaf3f8; padding: 8px 10px; border-radius: 4px; }
 @keyframes path-appear { from { opacity: .32; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .path-frame:not([hidden]) { animation: none; } }
+
+figure > figcaption { text-align: center; }
+.math.display { overflow-x: auto; }

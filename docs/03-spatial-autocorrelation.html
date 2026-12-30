@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="toc-preview.css">
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head><body><div class="book-layout">
-<nav class="book-sidebar" aria-label="全书目录"><a class="toc-title" href="index.html">空间计量经济学</a><a href="index.html">前言</a><div class="toc-chapter"><a href="01-geoda-interface.html">1 GeoDa 软件界面与基础操作</a><details><summary>展开或收起 1 GeoDa 软件界面与基础操作</summary><ol><li><a href="01-geoda-interface.html#sec-1-1">1.1 GeoDa 软件界面概览</a></li><li><a href="01-geoda-interface.html#sec-1-2">1.2 菜单栏（Menu）</a></li><li><a href="01-geoda-interface.html#sec-1-3">1.3 浮动工具栏（Floating Toolbar）</a></li><li><a href="01-geoda-interface.html#sec-1-4">1.4 数据输入（Data Entry）</a></li><li><a href="01-geoda-interface.html#sec-1-5">1.5 属性表（Table Functionality）</a></li><li><a href="01-geoda-interface.html#sec-1-6">1.6 空间权重管理（Weights Manager）</a></li><li><a href="01-geoda-interface.html#sec-1-7">1.7 地图与地理可视化（Mapping）</a></li><li><a href="01-geoda-interface.html#sec-1-8">1.8 探索性数据分析（EDA）</a></li><li><a href="01-geoda-interface.html#sec-1-9">1.9 空间自相关分析</a></li><li><a href="01-geoda-interface.html#sec-1-10">1.10 时空分析（Space-Time）</a></li><li><a href="01-geoda-interface.html#sec-1-11">1.11 空间回归（Spatial Regression）</a></li><li><a href="01-geoda-interface.html#sec-1-12">1.12 当前版本的 Clusters 菜单</a></li></ol></details></div><div class="toc-chapter"><a href="02-spatial-data-weights.html">2 导入空间数据与构建空间权重</a><details><summary>展开或收起 2 导入空间数据与构建空间权重</summary><ol><li><a href="02-spatial-data-weights.html#sec-2-1">2.1 空间文件与统计表</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#sec-2-2">2.1.1 Shapefile 的组成</a></li><li><a href="02-spatial-data-weights.html#sec-2-3">2.1.2 几何视图与坐标参考系</a></li><li><a href="02-spatial-data-weights.html#sec-2-4">2.1.3 Excel 表格视图与 CSV 字段</a></li><li><a href="02-spatial-data-weights.html#point-shapefile">2.1.4 点 Shapefile 的基本属性</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-5">2.2 用唯一标识连接几何与属性</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#连接键与基数">2.2.1 连接键与基数</a></li><li><a href="02-spatial-data-weights.html#连接前的检查">2.2.2 连接前的检查</a></li></ol></li><li><a href="02-spatial-data-weights.html#police-merge-gallery">2.3 POLICE 空间图层的属性连接</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#police-join-inputs">2.3.1 边界图层与属性数据的准备</a></li><li><a href="02-spatial-data-weights.html#police-join-key">2.3.2 基于 FIPS 的属性连接</a></li><li><a href="02-spatial-data-weights.html#police-join-output">2.3.3 合并结果的核对与导出</a></li><li><a href="02-spatial-data-weights.html#在-r-中核对连接">2.3.4 在 R 中核对连接</a></li></ol></li><li><a href="02-spatial-data-weights.html#datasets-columbus-police">2.4 合并后的 Shapefile 与分析变量</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#完整图层的几何与统计属性">2.4.1 完整图层的几何与统计属性</a></li><li><a href="02-spatial-data-weights.html#导入与属性检查">2.4.2 导入与属性检查</a></li><li><a href="02-spatial-data-weights.html#从完整图层到空间权重">2.4.3 从完整图层到空间权重</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-6">2.5 空间权重的定义与构造</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#邻接规则queen-与-rook">2.5.1 邻接规则：Queen 与 Rook</a></li><li><a href="02-spatial-data-weights.html#sec-2-7">2.5.2 距离规则：阈值与最近邻</a></li><li><a href="02-spatial-data-weights.html#sec-2-8">2.5.3 GeoDa 与 R 的权重表示</a></li><li><a href="02-spatial-data-weights.html#columbus-邻接与-police-五近邻的结果">2.5.4 Columbus 邻接与 POLICE 五近邻的结果</a></li><li><a href="02-spatial-data-weights.html#读取-geoda-权重并按-id-对齐">2.5.5 读取 GeoDa 权重并按 ID 对齐</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-9">2.6 权重检查与专题地图</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#id-顺序孤岛与对称性">2.6.1 ID 顺序、孤岛与对称性</a></li><li><a href="02-spatial-data-weights.html#sec-2-10">2.6.2 犯罪指标的分级展示</a></li><li><a href="02-spatial-data-weights.html#geoda-与-r-的结果对照">2.6.3 GeoDa 与 R 的结果对照</a></li><li><a href="02-spatial-data-weights.html#常见问题与排查">2.6.4 常见问题与排查</a></li></ol></li><li><a href="02-spatial-data-weights.html#visualization-original-vector">2.7 完整数据的可视化展示：GeoDa 原图与 SVG 对照</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#平行坐标图">2.7.1 平行坐标图</a></li><li><a href="02-spatial-data-weights.html#气泡图">2.7.2 气泡图</a></li><li><a href="02-spatial-data-weights.html#三维散点图">2.7.3 三维散点图</a></li><li><a href="02-spatial-data-weights.html#散点图">2.7.4 散点图</a></li><li><a href="02-spatial-data-weights.html#散点图矩阵">2.7.5 散点图矩阵</a></li><li><a href="02-spatial-data-weights.html#条件地图">2.7.6 条件地图</a></li><li><a href="02-spatial-data-weights.html#条件散点图">2.7.7 条件散点图</a></li><li><a href="02-spatial-data-weights.html#条件箱线图">2.7.8 条件箱线图</a></li><li><a href="02-spatial-data-weights.html#条件直方图">2.7.9 条件直方图</a></li><li><a href="02-spatial-data-weights.html#箱线图">2.7.10 箱线图</a></li><li><a href="02-spatial-data-weights.html#直方图">2.7.11 直方图</a></li></ol></li><li><a href="02-spatial-data-weights.html#本章小结">2.8 本章小结</a></li></ol></details></div><div class="toc-chapter"><a href="03-spatial-autocorrelation.html" aria-current="page">3 空间自相关：空间滞后与 Moran 指数</a><details open><summary>展开或收起 3 空间自相关：空间滞后与 Moran 指数</summary><ol><li><a href="03-spatial-autocorrelation.html#s3.1">学习目标与本章路线</a></li><li><a href="03-spatial-autocorrelation.html#s3.2">3.1 从邻接表到空间权重对象</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#s3.3">3.1.1 nb2listw 的用法与权重编码</a></li><li><a href="03-spatial-autocorrelation.html#columbus-与-police-的空间权重">3.1.2 Columbus 与 POLICE 的空间权重</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.4">3.2 全局 Moran 指数与检验方法</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#moran.test-的用法">3.2.1 moran.test 的用法</a></li><li><a href="03-spatial-autocorrelation.html#moran.mc-的用法">3.2.2 moran.mc 的用法</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.5">3.3 Columbus 的解析检验</a></li><li><a href="03-spatial-autocorrelation.html#s3.6">3.4 Columbus 的置换检验与参考分布</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#置换推断">3.4.1 置换推断</a></li><li><a href="03-spatial-autocorrelation.html#绘制推断分布">3.4.2 绘制推断分布</a></li><li><a href="03-spatial-autocorrelation.html#同一批置换的右尾与双侧比较">3.4.3 同一批置换的右尾与双侧比较</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.7">3.5 POLICE 数据的空间自相关</a></li><li><a href="03-spatial-autocorrelation.html#s3.8">3.6 空间滞后变量</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#columbus-的空间滞后">3.6.1 Columbus 的空间滞后</a></li><li><a href="03-spatial-autocorrelation.html#police-的空间滞后">3.6.2 POLICE 的空间滞后</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.9">3.7 Moran 散点图</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#columbus-的-moran-散点图">3.7.1 Columbus 的 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#标准化的-moran-散点图">3.7.2 标准化的 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#police-的变量与权重对照">3.7.3 POLICE 的变量与权重对照</a></li><li><a href="03-spatial-autocorrelation.html#项目数据的交互图">3.7.4 项目数据的交互图</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.10">3.8 GeoDa 对照操作</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#创建空间权重矩阵">3.8.1 创建空间权重矩阵</a></li><li><a href="03-spatial-autocorrelation.html#单变量-moran-散点图">3.8.2 单变量 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#双变量-moran-散点图">3.8.3 双变量 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#经验贝叶斯率-moran-散点图">3.8.4 经验贝叶斯率 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#空间相关图">3.8.5 空间相关图</a></li><li><a href="03-spatial-autocorrelation.html#距离散点图">3.8.6 距离散点图</a></li><li><a href="03-spatial-autocorrelation.html#局部-moran-与-lisa-图">3.8.7 局部 Moran 与 LISA 图</a></li><li><a href="03-spatial-autocorrelation.html#原始截图与图解索引">3.8.8 原始截图与图解索引</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.11">3.9 常见报错与排查</a></li><li><a href="03-spatial-autocorrelation.html#s3.12">3.10 综合复核与小结</a></li></ol></details></div><div class="toc-chapter"><a href="04-monte-carlo-tests.html">4 蒙特卡洛模拟（一）检验统计量</a><details><summary>展开或收起 4 蒙特卡洛模拟（一）检验统计量</summary><ol><li><a href="04-monte-carlo-tests.html#ch4-design">4.1 目标</a></li><li><a href="04-monte-carlo-tests.html#ch4-rng">4.2 生成随机变量</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-rng-example">4.2.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-rng-exercise">4.2.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-matrices">4.3 基础矩阵运算操作</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-matrix-example">4.3.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-matrix-exercise">4.3.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-lattice">4.4 为栅格图创建空间权重</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-lattice-example">4.4.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-lattice-exercise">4.4.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-weights">4.5 转换空间权重为矩阵</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-weights-example">4.5.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-weights-exercise">4.5.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-simulation">4.6 模拟实验</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-moran">4.6.1 用矩阵运算获得莫兰指数</a></li><li><a href="04-monte-carlo-tests.html#ch4-moments">4.6.2 莫兰指数的理论矩</a></li><li><a href="04-monte-carlo-tests.html#ch4-inference">4.6.3 推断</a></li><li><a href="04-monte-carlo-tests.html#ch4-plan">4.6.4 建立实验</a></li><li><a href="04-monte-carlo-tests.html#ch4-loop">4.6.5 模拟循环</a></li><li><a href="04-monte-carlo-tests.html#ch4-results">4.6.6 分析结果</a></li><li><a href="04-monte-carlo-tests.html#ch4-sim-exercise">4.6.7 练习</a></li></ol></li></ol></details></div></nav>
+<nav class="book-sidebar" aria-label="全书目录"><a class="toc-title" href="index.html">空间计量经济学</a><a href="index.html">前言</a><div class="toc-chapter"><a href="01-geoda-interface.html">1 GeoDa 软件界面与基础操作</a><details><summary>展开或收起 1 GeoDa 软件界面与基础操作</summary><ol><li><a href="01-geoda-interface.html#sec-1-1">1.1 GeoDa 软件界面概览</a></li><li><a href="01-geoda-interface.html#sec-1-2">1.2 菜单栏（Menu）</a></li><li><a href="01-geoda-interface.html#sec-1-3">1.3 浮动工具栏（Floating Toolbar）</a></li><li><a href="01-geoda-interface.html#sec-1-4">1.4 数据输入（Data Entry）</a></li><li><a href="01-geoda-interface.html#sec-1-5">1.5 属性表（Table Functionality）</a></li><li><a href="01-geoda-interface.html#sec-1-6">1.6 空间权重管理（Weights Manager）</a></li><li><a href="01-geoda-interface.html#sec-1-7">1.7 地图与地理可视化（Mapping）</a></li><li><a href="01-geoda-interface.html#sec-1-8">1.8 探索性数据分析（EDA）</a></li><li><a href="01-geoda-interface.html#sec-1-9">1.9 空间自相关分析</a></li><li><a href="01-geoda-interface.html#sec-1-10">1.10 时空分析（Space-Time）</a></li><li><a href="01-geoda-interface.html#sec-1-11">1.11 空间回归（Spatial Regression）</a></li><li><a href="01-geoda-interface.html#sec-1-12">1.12 当前版本的 Clusters 菜单</a></li></ol></details></div><div class="toc-chapter"><a href="02-spatial-data-weights.html">2 导入空间数据与构建空间权重</a><details><summary>展开或收起 2 导入空间数据与构建空间权重</summary><ol><li><a href="02-spatial-data-weights.html#sec-2-1">2.1 空间文件与统计表</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#sec-2-2">2.1.1 Shapefile 的组成</a></li><li><a href="02-spatial-data-weights.html#sec-2-3">2.1.2 几何视图与坐标参考系</a></li><li><a href="02-spatial-data-weights.html#sec-2-4">2.1.3 Excel 表格视图与 CSV 字段</a></li><li><a href="02-spatial-data-weights.html#point-shapefile">2.1.4 点 Shapefile 的基本属性</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-5">2.2 用唯一标识连接几何与属性</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#连接键与基数">2.2.1 连接键与基数</a></li><li><a href="02-spatial-data-weights.html#连接前的检查">2.2.2 连接前的检查</a></li></ol></li><li><a href="02-spatial-data-weights.html#police-merge-gallery">2.3 POLICE 空间图层的属性连接</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#police-join-inputs">2.3.1 边界图层与属性数据的准备</a></li><li><a href="02-spatial-data-weights.html#police-join-key">2.3.2 基于 FIPS 的属性连接</a></li><li><a href="02-spatial-data-weights.html#police-join-output">2.3.3 合并结果的核对与导出</a></li><li><a href="02-spatial-data-weights.html#在-r-中核对连接">2.3.4 在 R 中核对连接</a></li></ol></li><li><a href="02-spatial-data-weights.html#datasets-columbus-police">2.4 合并后的 Shapefile 与分析变量</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#完整图层的几何与统计属性">2.4.1 完整图层的几何与统计属性</a></li><li><a href="02-spatial-data-weights.html#导入与属性检查">2.4.2 导入与属性检查</a></li><li><a href="02-spatial-data-weights.html#从完整图层到空间权重">2.4.3 从完整图层到空间权重</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-6">2.5 空间权重的定义与构造</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#邻接规则queen-与-rook">2.5.1 邻接规则：Queen 与 Rook</a></li><li><a href="02-spatial-data-weights.html#sec-2-7">2.5.2 距离规则：阈值与最近邻</a></li><li><a href="02-spatial-data-weights.html#sec-2-8">2.5.3 GeoDa 与 R 的权重表示</a></li><li><a href="02-spatial-data-weights.html#columbus-邻接与-police-五近邻的结果">2.5.4 Columbus 邻接与 POLICE 五近邻的结果</a></li><li><a href="02-spatial-data-weights.html#读取-geoda-权重并按-id-对齐">2.5.5 读取 GeoDa 权重并按 ID 对齐</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-9">2.6 权重检查与专题地图</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#id-顺序孤岛与对称性">2.6.1 ID 顺序、孤岛与对称性</a></li><li><a href="02-spatial-data-weights.html#sec-2-10">2.6.2 犯罪指标的分级展示</a></li><li><a href="02-spatial-data-weights.html#geoda-与-r-的结果对照">2.6.3 GeoDa 与 R 的结果对照</a></li><li><a href="02-spatial-data-weights.html#常见问题与排查">2.6.4 常见问题与排查</a></li></ol></li><li><a href="02-spatial-data-weights.html#visualization-original-vector">2.7 完整数据的可视化展示：GeoDa 原图与 SVG 对照</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#平行坐标图">2.7.1 平行坐标图</a></li><li><a href="02-spatial-data-weights.html#气泡图">2.7.2 气泡图</a></li><li><a href="02-spatial-data-weights.html#三维散点图">2.7.3 三维散点图</a></li><li><a href="02-spatial-data-weights.html#散点图">2.7.4 散点图</a></li><li><a href="02-spatial-data-weights.html#散点图矩阵">2.7.5 散点图矩阵</a></li><li><a href="02-spatial-data-weights.html#条件地图">2.7.6 条件地图</a></li><li><a href="02-spatial-data-weights.html#条件散点图">2.7.7 条件散点图</a></li><li><a href="02-spatial-data-weights.html#条件箱线图">2.7.8 条件箱线图</a></li><li><a href="02-spatial-data-weights.html#条件直方图">2.7.9 条件直方图</a></li><li><a href="02-spatial-data-weights.html#箱线图">2.7.10 箱线图</a></li><li><a href="02-spatial-data-weights.html#直方图">2.7.11 直方图</a></li></ol></li><li><a href="02-spatial-data-weights.html#本章小结">2.8 本章小结</a></li></ol></details></div><div class="toc-chapter"><a href="03-spatial-autocorrelation.html" aria-current="page">3 空间自相关：空间滞后与 Moran 指数</a><details open><summary>展开或收起 3 空间自相关：空间滞后与 Moran 指数</summary><ol><li><a href="03-spatial-autocorrelation.html#s3.1">学习目标与本章路线</a></li><li><a href="03-spatial-autocorrelation.html#s3.2">3.1 从邻接表到空间权重对象</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#s3.3">3.1.1 nb2listw 的用法与权重编码</a></li><li><a href="03-spatial-autocorrelation.html#columbus-与-police-的空间权重">3.1.2 Columbus 与 POLICE 的空间权重</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.4">3.2 全局 Moran 指数与检验方法</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#moran.test-的用法">3.2.1 moran.test 的用法</a></li><li><a href="03-spatial-autocorrelation.html#moran.mc-的用法">3.2.2 moran.mc 的用法</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.5">3.3 Columbus 的解析检验</a></li><li><a href="03-spatial-autocorrelation.html#s3.6">3.4 Columbus 的置换检验与参考分布</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#置换推断">3.4.1 置换推断</a></li><li><a href="03-spatial-autocorrelation.html#绘制推断分布">3.4.2 绘制推断分布</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.7">3.5 POLICE 数据的空间自相关</a></li><li><a href="03-spatial-autocorrelation.html#s3.8">3.6 空间滞后变量</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#columbus-的空间滞后">3.6.1 Columbus 的空间滞后</a></li><li><a href="03-spatial-autocorrelation.html#police-的空间滞后">3.6.2 POLICE 的空间滞后</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.9">3.7 Moran 散点图</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#columbus-的-moran-散点图">3.7.1 Columbus 的 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#标准化的-moran-散点图">3.7.2 标准化的 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#police-的变量与权重对照">3.7.3 POLICE 的变量与权重对照</a></li><li><a href="03-spatial-autocorrelation.html#项目数据的交互图">3.7.4 项目数据的交互图</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.10">3.8 GeoDa 对照操作</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#创建空间权重矩阵">3.8.1 创建空间权重矩阵</a></li><li><a href="03-spatial-autocorrelation.html#单变量-moran-散点图">3.8.2 单变量 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#双变量-moran-散点图">3.8.3 双变量 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#经验贝叶斯率-moran-散点图">3.8.4 经验贝叶斯率 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#空间相关图">3.8.5 空间相关图</a></li><li><a href="03-spatial-autocorrelation.html#距离散点图">3.8.6 距离散点图</a></li><li><a href="03-spatial-autocorrelation.html#局部-moran-与-lisa-图">3.8.7 局部 Moran 与 LISA 图</a></li><li><a href="03-spatial-autocorrelation.html#原始截图与图解索引">3.8.8 原始截图与图解索引</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.11">3.9 常见报错与排查</a></li><li><a href="03-spatial-autocorrelation.html#s3.12">3.10 综合复核与小结</a></li></ol></details></div><div class="toc-chapter"><a href="04-monte-carlo-tests.html">4 蒙特卡洛模拟（一）检验统计量</a><details><summary>展开或收起 4 蒙特卡洛模拟（一）检验统计量</summary><ol><li><a href="04-monte-carlo-tests.html#ch4-design">4.1 目标</a></li><li><a href="04-monte-carlo-tests.html#ch4-rng">4.2 生成随机变量</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-rng-example">4.2.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-rng-exercise">4.2.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-matrices">4.3 基础矩阵运算操作</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-matrix-example">4.3.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-matrix-exercise">4.3.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-lattice">4.4 为栅格图创建空间权重</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-lattice-example">4.4.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-lattice-exercise">4.4.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-weights">4.5 转换空间权重为矩阵</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-weights-example">4.5.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-weights-exercise">4.5.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-simulation">4.6 模拟实验</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-moran">4.6.1 用矩阵运算获得莫兰指数</a></li><li><a href="04-monte-carlo-tests.html#ch4-moments">4.6.2 莫兰指数的理论矩</a></li><li><a href="04-monte-carlo-tests.html#ch4-inference">4.6.3 推断</a></li><li><a href="04-monte-carlo-tests.html#ch4-plan">4.6.4 建立实验</a></li><li><a href="04-monte-carlo-tests.html#ch4-loop">4.6.5 模拟循环</a></li><li><a href="04-monte-carlo-tests.html#ch4-results">4.6.6 分析结果</a></li><li><a href="04-monte-carlo-tests.html#ch4-sim-exercise">4.6.7 练习</a></li></ol></li></ol></details></div></nav>
 <main class="book-main"><article><h1 id="spatial-autocorrelation">3 空间自相关分析：Moran
 指数与空间滞后</h1>
 <p>本章回答一个核心问题：<strong>如何衡量相邻地区之间的相似程度？</strong>先用第二章建立的邻接关系构造空间权重，再计算全局
@@ -699,7 +699,7 @@ z_i^2}\)</span>，这正是 Moran 散点图回归线的斜率（3.7 节）。</p
 class="math inline">\(H_0\)</span>：变量在空间上随机分布（无空间自相关）。在
 <span class="math inline">\(H_0\)</span> 下，Moran's I 的期望为：</p>
 <div class="math-block">
-<p><span class="math display">\[E(I)=-\frac{1}{n-1}.\]</span></p>
+<p><span class="math display">\[E_0(I)=-\frac{1}{n-1}.\]</span></p>
 </div>
 <h3 id="moran.test-的用法">3.2.1 moran.test 的用法</h3>
 <p><code>help(moran.test)</code> 显示解析检验的参数、默认备择和返回字段。</p>
@@ -782,7 +782,7 @@ style="text-align: left;">是否检查向量名称与权重的地区标识一致
 </ul>
 <div class="math-block">
 <p><span class="math display">\[V_N=\frac{n^2 S_1-n
-S_2+3S_0^2}{(n^2-1)S_0^2}-E(I)^2.\]</span></p>
+S_2+3S_0^2}{(n^2-1)S_0^2}-E_0(I)^2.\]</span></p>
 </div>
 <ul>
 <li><strong>随机化假设（randomisation）</strong>：只假设观测值在地区之间可随机交换，不要求正态。方差还依赖样本峰度
@@ -791,7 +791,7 @@ z_i^2)^2}\)</span>：</li>
 </ul>
 <div class="math-block">
 <p><span
-class="math display">\[V_R=\frac{n\big[(n^2-3n+3)S_1-nS_2+3S_0^2\big]-K\big[(n^2-n)S_1-2nS_2+6S_0^2\big]}{(n-1)(n-2)(n-3)S_0^2}-E(I)^2.\]</span></p>
+class="math display">\[V_R=\frac{n\big[(n^2-3n+3)S_1-nS_2+3S_0^2\big]-K\big[(n^2-n)S_1-2nS_2+6S_0^2\big]}{(n-1)(n-2)(n-3)S_0^2}-E_0(I)^2.\]</span></p>
 </div>
 <p>计算方差还需两个权重常数。设 <span
 class="math inline">\(r_i^{(W)}\)</span> 与 <span
@@ -803,7 +803,7 @@ class="math inline">\(i\)</span> 列之和，则</p>
 class="math display">\[S_1=\frac{1}{2}\sum_{i,j}(w_{ij}+w_{ji})^2,\qquad
 S_2=\sum_i(r_i^{(W)}+c_i^{(W)})^2.\]</span></p>
 <p>标准化统计量 <span
-class="math inline">\(Z=\frac{I-E(I)}{\sqrt{V}}\)</span>
+class="math inline">\(Z=\frac{I-E_0(I)}{\sqrt{V}}\)</span>
 近似服从标准正态分布，据此计算 p 值。</p>
 <h3 id="moran.mc-的用法">3.2.2 moran.mc 的用法</h3>
 <p><code>help(moran.mc)</code> 显示置换次数、备择方向和 <code>res</code> 等输出字段的说明。</p>
@@ -1004,7 +1004,12 @@ Moran I statistic       Expectation          Variance
       0.485770914      -0.020833333       0.008991121</code></pre>
 </div>
 <p><code>htest</code> 是 R 保存假设检验结果的对象类。<code>class(mornorINC)</code> 打印类名；<code>mornorINC$statistic</code> 提取标准化统计量 \(Z=4.6495\)，即输出中的 <code>standard deviate</code>。对象的 <code>p.value</code> 保存 p 值，<code>alternative</code> 保存备择方向，<code>method</code> 说明检验方法，<code>data.name</code> 标明输入变量和权重。<code>estimate</code> 包含三个命名项：<code>Moran I statistic</code> 是观测指数，<code>Expectation</code> 是零假设期望，<code>Variance</code> 是零假设方差。</p>
-<p>四次检验都使用 <code>colqueen</code>。在正态双侧设定下，<code>CRIME</code> 的观测指数为 0.48577，标准化统计量 \(Z=5.3818\)；<code>INC</code> 的观测指数为 0.41684，标准化统计量 \(Z=4.6495\)。两者使用相同的零假设期望 \(-1/48\) 和方差 0.008861。随后固定 <code>CRIME</code> 和双侧备择，改用随机化方差，观测指数和期望相同，方差升至 0.008991，标准化统计量 \(Z\) 降至 5.3427，p 值从 \(7.374\times10^{-8}\) 增至 \(9.157\times10^{-8}\)。最后固定随机化假设，将双侧改为右尾，观测指数、期望、方差和 \(Z\) 都相同，p 值只计正向一端，约为双侧的一半。四个 p 值均低于 0.05，支持 <code>CRIME</code> 和 <code>INC</code> 各自存在正空间自相关，即相似的取值有相邻倾向。</p>
+<ol>
+<li><strong>同一权重、正态双侧、不同变量。</strong> 两次都使用 <code>colqueen</code>，所以零假设期望 <span class="math inline">\(E_0(I)=-1/48\)</span>，方差 <span class="math inline">\(V_N=0.008861\)</span>。从 <code>CRIME</code> 换成 <code>INC</code>，观测指数 <span class="math inline">\(I_{\mathrm{obs}}\)</span> 从 0.48577 降到 0.41684，标准化统计量 <span class="math inline">\(Z\)</span> 从 5.3818 降到 4.6495，<span class="math inline">\(p\)</span> 值从 <span class="math inline">\(7.374\times10^{-8}\)</span> 升到 <span class="math inline">\(3.327\times10^{-6}\)</span>。</li>
+<li><strong>同一变量、同一权重、同为双侧，只换方差假设。</strong> <code>CRIME</code> 的 <span class="math inline">\(I_{\mathrm{obs}}=0.48577\)</span>，<span class="math inline">\(E_0(I)=-1/48\)</span>，两项都相同。按随机化假设，样本峰度进入方差计算，方差从 0.008861 升到 0.008991；对应 <span class="math inline">\(Z\)</span> 从 5.3818 降到 5.3427，<span class="math inline">\(p\)</span> 值从 <span class="math inline">\(7.374\times10^{-8}\)</span> 升到 <span class="math inline">\(9.157\times10^{-8}\)</span>。</li>
+<li><strong>同一变量、同一权重、同为随机化，只换备择方向。</strong> <code>CRIME</code> 的 <span class="math inline">\(I_{\mathrm{obs}}\)</span>、<span class="math inline">\(E_0(I)\)</span>、<span class="math inline">\(V_R\)</span> 和 <span class="math inline">\(Z\)</span> 均相同。双侧计算两端的尾概率，右尾只计算正向一端。本例 <span class="math inline">\(Z&gt;0\)</span>，所以右尾 <span class="math inline">\(p\)</span> 值 <span class="math inline">\(4.578\times10^{-8}\)</span> 约为双侧的一半。</li>
+<li><strong>结论。</strong> 四个 <span class="math inline">\(p\)</span> 值都低于 0.05，且观测指数都为正。在这 49 个社区及 <code>colqueen</code> 下，<code>CRIME</code> 与 <code>INC</code> 各自呈现相似取值相邻的倾向。观测指数大小反映本例的空间格局，四个结果的数值与任建辉译本第 19–21 页所列输出一致。</li>
+</ol>
 <h2 id="s3.6">3.4 Columbus 的置换检验与参考分布</h2>
 <p><span id="sec-3-6"></span></p>
 <h3 id="置换推断">3.4.1 置换推断</h3>
@@ -1090,9 +1095,13 @@ alternative hypothesis: greater</code></pre>
  [97] -0.0849897137  0.0515777787  0.0985227305  0.4857709137</code></pre>
 </details>
 </div>
-<p>两次 <code>moran.mc()</code> 都返回 <code>htest</code>，其中 <code>statistic</code> 是原始观测指数（约 0.48577），<code>parameter</code> 是观测值在合并序列中的秩，<code>p.value</code> 是右尾概率。<code>res</code> 的前 99 项为置换指数，最后一项为观测指数。两次观测值都排第 100，99 次置换中没有一次达到观测值，所以右尾 p 值均为 \((0+1)/(99+1)=0.01\)。在 5% 水平下支持 <code>CRIME</code> 在 <code>colqueen</code> 下呈正空间自相关。</p>
+<ol>
+<li><strong>固定的部分。</strong> 两次都用 <code>CRIME</code>、<code>colqueen</code> 和右尾备择。<code>statistic</code> 是观测指数 <span class="math inline">\(I_{\mathrm{obs}}=0.48577\)</span>，<code>parameter</code> 是观测秩，<code>p.value</code> 是右尾 <span class="math inline">\(p\)</span> 值。</li>
+<li><strong>变化的部分。</strong> <code>res</code> 的前 99 项依赖随机种子，末项始终是 <span class="math inline">\(I_{\mathrm{obs}}\)</span>。两批模拟各有 99 个指数低于观测值，因此观测秩均为 100。</li>
+<li><strong>结论。</strong> 两次右尾 <span class="math inline">\(p\)</span> 值均为 <span class="math inline">\((0+1)/(99+1)=0.01\)</span>。在 5% 水平下，固定这套邻接权重后，<code>CRIME</code> 的相似取值有相邻倾向。</li>
+</ol>
 <h3 id="绘制推断分布">3.4.2 绘制推断分布</h3>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>morp <span class="ot">&lt;-</span> morpermCRIME<span class="sc">$</span>res[<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(morpermCRIME<span class="sc">$</span>res) <span class="sc">-</span> <span class="dv">1</span>]    <span class="co"># 取前 99 个模拟值，末项是观测值</span></span>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>morp &lt;- head(morpermCRIME$res, -1L)    <span class="co"># 去掉末尾的观测指数</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>zz <span class="ot">&lt;-</span> <span class="fu">density</span>(morp)</span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -1118,31 +1127,11 @@ alternative hypothesis: greater</code></pre>
 alt="Columbus CRIME 的置换参考分布与观测指数" />
 <figcaption>图 3.1 Columbus CRIME 的置换参考分布与观测指数</figcaption>
 </figure>
-<p>直方图和密度线来自 99
-个模拟值，右侧竖线是观测 <span
-class="math inline">\(I\)</span>。观察值远离大部分模拟值，与右尾检验的结果一致。</p>
-<p><span id="在同一组置换下比较单侧与双侧"></span></p>
-<h3 id="同一批置换的右尾与双侧比较">3.4.3
-同一批置换的右尾与双侧比较</h3>
-<p>若改为双侧，原假设、观测 <span
-class="math inline">\(I\)</span>、权重和置换样本可以保持相同，备择改为两个方向并按双侧秩规则取尾。此处从
-Columbus 数据框直接取 CRIME，延续同一权重。</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123456</span>)</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>right_tail <span class="ot">&lt;-</span> <span class="fu">moran.mc</span>(columbus<span class="sc">$</span>CRIME, colqueen, <span class="at">nsim =</span> <span class="dv">99</span>, <span class="at">alternative =</span> <span class="st">&quot;greater&quot;</span>)</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123456</span>)</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>two_sided <span class="ot">&lt;-</span> <span class="fu">moran.mc</span>(columbus<span class="sc">$</span>CRIME, colqueen, <span class="at">nsim =</span> <span class="dv">99</span>, <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(right_tail<span class="sc">$</span>res, two_sided<span class="sc">$</span>res))</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">right_tail =</span> right_tail<span class="sc">$</span>p.value, <span class="at">two_sided =</span> two_sided<span class="sc">$</span>p.value)</span></code></pre></div>
-<div class="r-output">
-<div class="r-output-title">
-<p>运行结果</p>
-</div>
-<pre class="text"><code>right_tail  two_sided
-      0.01       0.00</code></pre>
-</div>
-<p>固定随机种子可复现置换序列。两次调用共用同一个观测指数和同一批置换值，单侧与双侧的输出差别来自函数所用的取尾规则。右尾输出为
-0.01，双侧输出为 0.00。这里的 0 是 spdep 1.4-3
-双侧秩公式在观测值位于极端秩时的返回值，不能解释为零假设成立的概率为零。报告时应说明置换次数与该版本的取尾规则。</p>
+<ul>
+<li><strong>右侧竖线。</strong> 竖线标出原数据的 <span class="math inline">\(I_{\mathrm{obs}}=0.48577\)</span>。它用 49 个 Columbus 社区的 <code>CRIME</code> 和 Queen 权重 <code>colqueen</code> 计算，代表地图上实际观测到的空间排列。</li>
+<li><strong>左侧参考分布。</strong> 直方图和密度曲线汇总 99 次重排的指数。每次都保留同样的 49 个 <code>CRIME</code> 值和同一套权重，只改变取值落在哪个社区。直方图的观测计数都落在竖线左侧，说明这 99 次随机重排均未产生同样强的正向空间聚集。</li>
+<li><strong>从图读出结论。</strong> 99 次置换中达到或超过竖线的次数为 0。按右尾公式，加入观测结果后 <span class="math inline">\(p=(0+1)/(99+1)=0.01\)</span>。图上的平滑曲线用于看分布形状，计算 <span class="math inline">\(p\)</span> 值用的是 99 个模拟指数的实际计数。</li>
+</ul>
 <h2 id="s3.7">3.5 POLICE 数据的空间自相关</h2>
 <p><span id="sec-3-7"></span></p>
 <table>
@@ -1223,7 +1212,11 @@ number of simulations + 1: 1000
 statistic = 0.12167, observed rank = 988, p-value = 0.013
 alternative hypothesis: greater</code></pre>
 </div>
-<p>三个调用都用 82 个县的 <code>CRIME</code> 和 <code>polrook</code>，观测指数均为 0.12167。正态和随机化双侧检验的零假设期望均为 \(-1/81\)。正态方差为 0.004919，标准化统计量 \(Z=1.9108\)，p 值为 0.05604，在 5% 水平下证据不足。随机化方差为 0.002987，标准化统计量 \(Z=2.4522\)，p 值为 0.01420，支持正空间自相关。右尾置换检验在 999 次重排与观测值组成的序列中得到第 988 秩，由 \((1000-988+1)/1000=0.013\) 得到右尾 p 值，也支持正空间自相关。与前两次相比，这个调用同时更换了参考分布和备择方向。</p>
+<ol>
+<li><strong>同一变量、同一权重、同为双侧，只换方差假设。</strong> 82 个县的 <code>CRIME</code> 与 <code>polrook</code> 固定，因此 <span class="math inline">\(I_{\mathrm{obs}}=0.12167\)</span>，<span class="math inline">\(E_0(I)=-1/81\)</span>。正态方差为 0.004919，<span class="math inline">\(Z=1.9108\)</span>，<span class="math inline">\(p=0.05604\)</span>；随机化方差较小，为 0.002987，<span class="math inline">\(Z=2.4522\)</span>，<span class="math inline">\(p=0.01420\)</span>。在 5% 水平下，正态双侧未拒绝，随机化双侧拒绝，且指数方向为正。两组解析数值与译本一致。</li>
+<li><strong>改用实际重排并检验右尾。</strong> <code>moran.mc()</code> 的观测指数仍为 0.12167。999 次重排与观测值合并排序，观测排第 988，右尾 <span class="math inline">\(p=(1000-988+1)/1000=0.013\)</span>。在 5% 水平下支持正空间自相关。这次同时更换了参考分布和备择方向。</li>
+<li><strong>与译本第 26 页的差别。</strong> 原书示例里的 <code>moran.test(CRIME, polrook, 999)</code> 把 999 传给 <code>randomisation</code>，得到随机化右尾近似 <span class="math inline">\(p=0.007099\)</span>。本页实际调用 <code>moran.mc()</code> 执行 999 次置换，因此报告实跑的 0.013。</li>
+</ol>
 <details id="s3.7.1">
 <summary>
 补充阅读：POLICE 的 5 近邻权重
@@ -1416,9 +1409,10 @@ $zero.policy
 [1] 0.5 0.5</code></pre>
 </details>
 </div>
-<p>第 1 地区的邻居为第 2、3 行，权重各
-0.5。手算 CRIME 滞后得到 24.71427，与滞后矩阵第一行一致。CRIME
-的原始范围约为 0.18–68.89，邻域平均后的范围约为 13.85–54.91。</p>
+<ul>
+<li><strong>核对第一行。</strong> <code>col.gal.nb</code> 给出的第 1 个社区邻居是数据第 2、3 行。<code>colqueen</code> 中两个权重都是 0.5，乘以对应的 <code>CRIME</code> 值相加得到 24.71427，与滞后矩阵第一行一致。</li>
+<li><strong>比较范围。</strong> 49 个社区原始 <code>CRIME</code> 约为 0.18–68.89，邻居平均约为 13.85–54.91。加权平均把高、低邻居取值合并，两个端点都向中间收缩。</li>
+</ul>
 <h3 id="police-的空间滞后">3.6.2 POLICE 的空间滞后</h3>
 <div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(police)</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -1452,9 +1446,10 @@ $zero.policy
  3rd Qu.:224.6   3rd Qu.: 991.1   3rd Qu.:7449
  Max.   :732.7   Max.   :3434.0   Max.   :8608</code></pre>
 </div>
-<p>滞后矩阵的 V1、V2、V3 依次对应
-CRIME、POLICE、INC。以 POLICE 为例，最大值从 10971 降为 3434，最小值从
-49 升为 225，显示邻域平均后的范围收缩。</p>
+<ul>
+<li><strong>对应变量。</strong> <code>V1</code>、<code>V2</code>、<code>V3</code> 依次是 <code>CRIME</code>、<code>POLICE</code>、<code>INC</code> 的空间滞后。</li>
+<li><strong>比较端点。</strong> 82 个县的 <code>POLICE</code> 最大值从 10,971 降到约 3,434，最小值从 49 升到约 225。邻域平均后的范围更窄。</li>
+</ul>
 <p>分别比较 <code>summary()</code>
 中原变量和滞后变量的极差，观察邻域平均后的分布。</p>
 <h2 id="s3.9">3.7 Moran 散点图</h2>
@@ -1486,8 +1481,10 @@ CRIME、POLICE、INC。以 POLICE 为例，最大值从 10971 降为 3434，最�
 alt="Columbus CRIME 的 Moran 散点图" />
 <figcaption>图 3.2 Columbus CRIME 的 Moran 散点图</figcaption>
 </figure>
-<p>横轴是本地 CRIME，纵轴为邻居 CRIME
-的加权平均。控制台列出的地区是影响度诊断标记点，可回到图中检查其位置。</p>
+<ul>
+<li><strong>看同向趋势。</strong> 点云呈上升趋势，高 <code>CRIME</code> 社区通常靠近较高值的邻域，低值社区也有类似的同向倾向。</li>
+<li><strong>看偏离趋势的社区。</strong> <code>POLYID=1004</code> 的本地值约为 0.18，邻域平均约为 49.73。这个社区本地很低但周围较高。</li>
+</ul>
 <h3 id="标准化的-moran-散点图">3.7.2 标准化的 Moran 散点图</h3>
 <p>先逐步画出图，再封装为
 <code>moran.plot2()</code>。横轴是标准化的本地值，纵轴是标准化变量的空间滞后。行标准化且没有孤岛时，拟合斜率等于全局
@@ -1587,10 +1584,11 @@ alt="用 moran.plot2 绘制的标准化 Columbus CRIME 散点图" />
 <figcaption>图 3.4 用 moran.plot2 绘制的标准化 Columbus CRIME
 散点图</figcaption>
 </figure>
-<p>标准化后的 CRIME 均值在舍入误差内等于
-0，样本方差为 1。拟合斜率 0.4857709 与 3.3 的观测 <span
-class="math inline">\(I\)</span> 一致。回归摘要的 p
-值来自普通最小二乘模型，空间自相关推断使用此前的 Moran 检验。</p>
+<ul>
+<li><strong>检查标准化。</strong> <code>CRIME</code> 的均值接近 0，样本方差为 1，横轴单位是标准差。</li>
+<li><strong>核对斜率。</strong> 在 <code>colqueen</code> 下，<span class="math inline">\(S_0=n\)</span>，拟合斜率 0.4857709 等于 3.3 的观测指数 <span class="math inline">\(I_{\mathrm{obs}}\)</span>。</li>
+<li><strong>区分两类输出。</strong> 回归摘要的 <span class="math inline">\(p\)</span> 值来自普通最小二乘模型。空间自相关的检验结果应读 3.3 和 3.4。</li>
+</ul>
 <h3 id="police-的变量与权重对照">3.7.3 POLICE 的变量与权重对照</h3>
 <div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;./moran.plot2.R&quot;</span>)</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -1696,14 +1694,10 @@ alt="POLICE INC，Rook U 权重" />
 alt="POLICE CRIME，Rook B 权重" />
 <figcaption>图 3.13 POLICE CRIME，Rook B 权重</figcaption>
 </figure>
-<p>对 INC，B、C、U
-只对整个权重矩阵作统一缩放，斜率随比例变化，按 <span
-class="math inline">\(n/S_0\)</span> 修正后的 <span
-class="math inline">\(I\)</span> 都约为 0.09482。W
-按各行独立缩放，本例的 <span class="math inline">\(I\)</span> 约为
-0.09913。使用教材绘图函数时，非 W 编码图题中的数值应按斜率解释，只有
-<span class="math inline">\(S_0=n\)</span> 时它等于全局 <span
-class="math inline">\(I\)</span>。</p>
+<ul>
+<li><strong>统一缩放。</strong> 对 <code>INC</code>，B、C、U 只对权重整体施加同一倍数。散点图斜率随倍数改变，乘以 <span class="math inline">\(n/S_0\)</span> 后，三种编码的莫兰指数都约为 0.09482。</li>
+<li><strong>逐行缩放。</strong> W 对每一行分别缩放，改变不同县对统计量的相对贡献，因此 <span class="math inline">\(I_{\mathrm{obs}}\)</span> 改为约 0.09913。只有在 <span class="math inline">\(S_0=n\)</span> 时才能把图中的斜率直接读成莫兰指数。</li>
+</ul>
 <h3 id="项目数据的交互图">3.7.4 项目数据的交互图</h3>
 <p>此图用项目 Shapefile
 构造权重，可切换变量和邻接规则。图中数值依该数据与权重计算。HH、LL
@@ -2952,7 +2946,7 @@ style="text-align: left;"><code>Error: object 'CRIME' not found</code></td>
 <li><strong>权重对比表：</strong>Columbus Queen 与 POLICE Rook
 的链接数、平均邻居数、邻居数分布；</li>
 <li><strong>检验结果表：</strong>记录各方法的观测 I 和 p
-值。解析检验另读 E(I)、方差和 Z，置换检验另读观测秩；</li>
+值。解析检验另读 E_0(I)、方差和 Z，置换检验另读观测秩；</li>
 <li><strong>POLICE 练习：</strong>CRIME + Rook 的正态、随机化、999
 次置换结果，并解释为何正态与随机化结论不同；</li>
 <li><strong>两幅图：</strong>Columbus 的 Moran 散点图（标注

@@ -8,3 +8,6 @@ main section[id]{scroll-margin-top:85px}
 figure img.img-screenshot,.figure img.img-screenshot{max-width:min(100%,400px);max-height:260px;width:auto;height:auto;border:1px solid #e3eaf0;border-radius:8px;background:#fff;padding:4px;display:block;margin:0 auto}
 figure img.img-full,.figure img.img-full{max-width:min(100%,600px);max-height:none;width:auto;height:auto;border:1px solid #e3eaf0;border-radius:8px;background:#fff;padding:4px;display:block;margin:0 auto}
 figure img.img-normal,.figure img.img-normal{max-width:min(100%,760px);max-height:440px;width:auto;height:auto}
+
+figure > figcaption { text-align: center; }
+.math.display { overflow-x: auto; }
