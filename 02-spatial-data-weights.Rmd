@@ -4,6 +4,8 @@
 
 ## 空间文件与统计表 {#sec-2-1}
 
+[GeoDa 官方参考：[GeoDa 官方工作簿（GeoDa Workbook）](https://geodacenter.github.io/docs/geodaworkbook.pdf)。]{.geoda-reference}
+
 ### Shapefile 的组成 {#sec-2-2}
 
 | 文件 | 内容 |
@@ -46,6 +48,8 @@ POLICE 用 `FIPS` 对 `FIPS`，例如县界属性表中的 `28003` 与 CSV 中 `
 项目附带的县界文件已经含有统计列。为看清连接过程，可从该文件另存一份只保留几何和 `FIPS` 的副本，再把外部 CSV 的统计列连接到副本中。若直接用项目原文件演示，应为新导入的同名列另起字段名。
 
 ## POLICE 空间图层的属性连接 {#police-merge-gallery}
+
+[GeoDa 官方参考：[GeoDa 官方工作簿（GeoDa Workbook）](https://geodacenter.github.io/docs/geodaworkbook.pdf)。]{.geoda-reference}
 
 以 POLICE 县域数据为例，将 CSV 中的统计变量按 FIPS 补充到边界图层。图解依次说明数据准备、属性连接和结果核对，图中的菜单和字段可在 GeoDa 中对照查看。
 
@@ -171,6 +175,8 @@ stopifnot(nrow(boundary) == 82, identical(sf::st_geometry(boundary), sf::st_geom
 ```
 
 ## 合并后的 Shapefile 与分析变量 {#datasets-columbus-police}
+
+[GeoDa 官方参考：[GeoDa 官方工作簿（GeoDa Workbook）](https://geodacenter.github.io/docs/geodaworkbook.pdf)。]{.geoda-reference}
 
 ### 完整图层的几何与统计属性
 
@@ -306,6 +312,8 @@ queen <- spdep::poly2nb(sf::st_set_crs(col, NA), queen = TRUE,
 
 ## 空间权重的定义与构造 {#sec-2-6}
 
+[GeoDa 官方参考：[邻接权重](https://geodacenter.github.io/workbook/4a_contig_weights/lab4a.html)、[距离权重](https://geodacenter.github.io/workbook/4b_dist_weights/lab4b.html)。]{.geoda-reference}
+
 ### 邻接规则：Queen 与 Rook
 
 设 $b_{ij}$ 表示地区 $i$ 是否把 $j$ 视为邻居。二元邻接下，相邻为 1，其余为 0，自身项 $b_{ii}=0$。Queen 接受共享边或共享顶点。Rook 要求共享边，因而只有角点接触的一对地区属于 Queen 邻居。数值边界的缝隙、重复顶点与几何有效性都会影响软件判定。
@@ -382,6 +390,8 @@ summary(w_gal)
 
 ## 权重检查与专题地图 {#sec-2-9}
 
+[GeoDa 官方参考：[地图与分级显示](https://geodacenter.github.io/workbook/3a_mapping/lab3a.html)、[邻接权重](https://geodacenter.github.io/workbook/4a_contig_weights/lab4a.html)。]{.geoda-reference}
+
 ### ID 顺序、孤岛与对称性
 
 使用权重前，核对地区数、ID 集合和顺序、邻居数、孤岛以及是否要求对称。对同一组数据重新排序后，权重中的 ID 也必须与变量顺序重新对齐。行标准化矩阵即使源于对称的二元邻接，也可能因邻居数不同而不对称。
@@ -426,6 +436,8 @@ dev.off()
 | 5NN 不对称 | 检查被选为近邻的一方是否也选回原地区；仅在方法要求时对称化。 |
 
 ## 完整数据的可视化展示：GeoDa 原图与 SVG 对照 {#visualization-original-vector}
+
+[GeoDa 官方参考：[GeoDa 官方工作簿（GeoDa Workbook）](https://geodacenter.github.io/docs/geodaworkbook.pdf)、[地图与分级显示](https://geodacenter.github.io/workbook/3a_mapping/lab3a.html)。]{.geoda-reference}
 
 POLICE 属性合并后，可分别观察单变量分布、多变量关联和条件分组。原始截图记录 GeoDa 的设置与结果，SVG 用同一套数据重新绘制统计关系。条件地图一节的 SVG 表示分组统计，地理分面以 GeoDa 原图为准。
 

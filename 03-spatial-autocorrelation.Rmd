@@ -31,6 +31,8 @@
 
 ## 从邻接表到空间权重对象 {#s3.2}
 
+[GeoDa 官方参考：[邻接权重](https://geodacenter.github.io/workbook/4a_contig_weights/lab4a.html)、[距离权重](https://geodacenter.github.io/workbook/4b_dist_weights/lab4b.html)。]{.geoda-reference}
+
 <span id="sec-3-2"></span><span id="sec-3-3"></span>
 
 ### nb2listw 的用法与权重编码 {#s3.3}
@@ -645,6 +647,8 @@ attr(,"comp")$d
 
 ## 全局 Moran 指数与检验方法 {#s3.4}
 
+[GeoDa 官方参考：[全局空间自相关与莫兰散点图](https://geodacenter.github.io/workbook/5a_global_auto/lab5a.html)。]{.geoda-reference}
+
 <span id="sec-3-4"></span><span id="定义与方向"></span>
 
 全局 Moran\'s I 衡量整个研究区中"相邻地区的值是否相似"。对变量 $x$（如 CRIME）和权重矩阵 $W$：
@@ -869,6 +873,8 @@ Moran I statistic       Expectation          Variance
 4. **结论。** 四个 $p$ 值都低于 0.05，且观测指数都为正。在这 49 个社区及 `colqueen` 下，`CRIME` 与 `INC` 各自呈现相似取值相邻的倾向。观测指数大小反映本例的空间格局，四个结果的数值与任建辉译本第 19–21 页所列输出一致。
 
 ## Columbus 的置换检验与参考分布 {#s3.6}
+
+[GeoDa 官方参考：[全局空间自相关与莫兰散点图](https://geodacenter.github.io/workbook/5a_global_auto/lab5a.html)。]{.geoda-reference}
 
 <span id="sec-3-6"></span>
 
@@ -1330,6 +1336,8 @@ detach(police)
 
 ## Moran 散点图 {#s3.9}
 
+[GeoDa 官方参考：[全局空间自相关与莫兰散点图](https://geodacenter.github.io/workbook/5a_global_auto/lab5a.html)。]{.geoda-reference}
+
 <span id="sec-3-9"></span><span id="斜率与四个象限"></span>
 
 ### Columbus 的 Moran 散点图
@@ -1590,6 +1598,8 @@ Moran_I 0.09482143 0.09912832 0.09482143 0.094821433
 ```
 
 ## GeoDa 对照操作 {#s3.10}
+
+[GeoDa 官方参考：[GeoDa 官方文档与用户指南](https://geodacenter.github.io/documentation)、[邻接权重](https://geodacenter.github.io/workbook/4a_contig_weights/lab4a.html)、[全局空间自相关与莫兰散点图](https://geodacenter.github.io/workbook/5a_global_auto/lab5a.html)、[局部空间自相关（LISA）](https://geodacenter.github.io/workbook/6a_local_auto/lab6a.html)。]{.geoda-reference}
 
 <span id="sec-3-10"></span><span id="局部-moran-指数与聚集图"></span>
 

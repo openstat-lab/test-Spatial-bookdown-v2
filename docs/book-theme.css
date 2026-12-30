@@ -1,0 +1,55 @@
+/* Adapted from wzh621/Advanced-Statistics-xjufe, Chinese edition. */
+:root {
+  --course-navy: #17324d;
+  --course-teal: #176b6b;
+  --course-paper: #fdfcf8;
+  --course-border: #dedbd1;
+  --book-serif: "Noto Serif CJK SC", "Songti SC", SimSun, "PT Serif", Georgia, serif;
+}
+body, .book.font-family-1 { color: #252d35; }
+.book-main, .book.font-family-1 .book-body { font-family: var(--book-serif); }
+.book-layout { grid-template-columns: minmax(220px, 275px) minmax(0, 1fr); }
+.book-main { box-sizing: border-box; width: 100%; max-width: 1020px; margin-inline: auto; }
+.book-main, .book .book-body { background: var(--course-paper); }
+.book .book-body .page-wrapper .page-inner { max-width: 1020px; }
+.book-main article, .book .book-body .normal { line-height: 1.85; }
+.book-main h1, .book-main h2, .book-main h3,
+.book .book-body .normal :is(h1, h2, h3) { color: var(--course-navy); line-height: 1.35; }
+.book-main h2, .book .book-body .normal h2 {
+  border-bottom: 1px solid var(--course-teal);
+  padding-bottom: .35em;
+}
+.book-cover {
+  background: transparent;
+  border-block: 1px solid var(--course-teal);
+  border-radius: 0;
+  text-align: center;
+}
+.book-sidebar {
+  background: #f7f5ef;
+  border-color: var(--course-border);
+}
+.course-title > a, .book-sidebar .toc-title { color: var(--course-navy); font-weight: 700; }
+.book-sidebar a[aria-current] {
+  color: var(--course-teal);
+  background: #e9f1ed;
+  box-shadow: inset 2px 0 var(--course-teal);
+}
+.book-main figure, .book .book-body .normal .figure { text-align: center; }
+figure > figcaption, .book .book-body .caption { text-align: center; }
+.book-main th, .book .book-body .normal table th { background: #eef1ed; }
+.book-main pre, .book .book-body .normal pre { border: 1px solid var(--course-border); border-radius: 2px; }
+.geoda-reference {
+  margin: .75em 0 1.25em;
+  padding-inline-start: .8em;
+  border-inline-start: 2px solid var(--course-teal);
+  color: #465752;
+  font-size: .9em;
+}
+@media print {
+  .book-sidebar, .book-pager, .book-header { display: none; }
+  .book-layout { display: block; }
+  .book-main, .book .book-body { background: #fff; }
+  h2, h3 { break-after: avoid; }
+  figure { break-inside: avoid; }
+}

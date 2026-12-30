@@ -10,9 +10,13 @@
 
 ## GeoDa 软件界面概览 {#sec-1-1}
 
+[GeoDa 官方参考：[GeoDa 官方文档与用户指南](https://geodacenter.github.io/documentation)。]{.geoda-reference}
+
 启动 GeoDa 后，主窗口提供菜单栏（Menu）和浮动工具栏（Floating Toolbar）。菜单栏按功能分类组织命令，工具栏以图标提供快捷入口。本章基于提供的 GeoDa 1.22.1 界面材料；其他版本的图标和菜单名称可能不同。
 
 ## 菜单栏（Menu） {#sec-1-2}
+
+[GeoDa 官方参考：[GeoDa 官方工作簿（GeoDa Workbook）](https://geodacenter.github.io/docs/geodaworkbook.pdf)。]{.geoda-reference}
 
 菜单栏包含 File、Edit、Tools、Table、Map、Explore、Clusters、Space、Time、Regression、Options、Help。File 管理项目与数据；Table 处理属性；Map 生成地图；Explore 探索变量分布；Space 分析空间关联；Regression 进行回归分析。菜单和工具栏并非一一对应。
 
@@ -33,11 +37,15 @@
 
 ## 浮动工具栏（Floating Toolbar） {#sec-1-3}
 
+[GeoDa 官方参考：[GeoDa 官方工作簿（GeoDa Workbook）](https://geodacenter.github.io/docs/geodaworkbook.pdf)。]{.geoda-reference}
+
 浮动工具栏集中常用入口。下面按照数据输入、属性表、空间权重、地图、探索性数据分析、空间自相关、时空分析和空间回归八个功能组逐一认识。
 
 ![浮动工具栏（Floating Toolbar）](fig/geoda_toolbar.png){#fig:geoda-toolbar width=100%}
 
 ## 数据输入（Data Entry） {#sec-1-4}
+
+[GeoDa 官方参考：[GeoDa 官方工作簿（GeoDa Workbook）](https://geodacenter.github.io/docs/geodaworkbook.pdf)。]{.geoda-reference}
 
 红框内是打开项目、关闭项目、保存项目。实操：启动 GeoDa，点击打开项目图标，观察可选数据源；没有数据时先熟悉入口即可，不需要创建虚假结果。
 
@@ -45,11 +53,15 @@
 
 ## 属性表（Table Functionality） {#sec-1-5}
 
+[GeoDa 官方参考：[GeoDa 官方工作簿（GeoDa Workbook）](https://geodacenter.github.io/docs/geodaworkbook.pdf)。]{.geoda-reference}
+
 属性表用于查看空间单元的字段和观测值，并支持变量编辑、查询、筛选与计算。实操：加载数据后打开表格，确认每行有唯一地区标识，检查字段名与缺失值。
 
 ![属性表（Table Functionality）](fig/geoda_table.png){#fig:geoda-table width=100%}
 
 ## 空间权重管理（Weights Manager） {#sec-1-6}
+
+[GeoDa 官方参考：[邻接权重](https://geodacenter.github.io/workbook/4a_contig_weights/lab4a.html)、[距离权重](https://geodacenter.github.io/workbook/4b_dist_weights/lab4b.html)。]{.geoda-reference}
 
 W 图标打开权重管理器。常用权重包括 Queen（共边或共点）、Rook（共边）、距离阈值和 k 近邻。实操：找到创建权重入口，观察 ID 选择、邻接方式和保存位置；本章只认识界面，下一章再实际生成 GAL/GWT。
 
@@ -57,11 +69,15 @@ W 图标打开权重管理器。常用权重包括 Queen（共边或共点）、
 
 ## 地图与地理可视化（Mapping） {#sec-1-7}
 
+[GeoDa 官方参考：[地图与分级显示](https://geodacenter.github.io/workbook/3a_mapping/lab3a.html)。]{.geoda-reference}
+
 专题地图可按分位数、等距、自然断点等方式着色。实操：观察地图分类选项，记录分类方法和类别数；不要仅凭地图颜色判断因果关系。
 
 ![地图与地理可视化（Mapping）](fig/geoda_mapping.png){#fig:geoda-mapping width=100%}
 
 ## 探索性数据分析（EDA） {#sec-1-8}
+
+[GeoDa 官方参考：[GeoDa 官方工作簿（GeoDa Workbook）](https://geodacenter.github.io/docs/geodaworkbook.pdf)。]{.geoda-reference}
 
 直方图、箱线图、散点图、散点图矩阵等用于观察分布、异常值与变量关联。实操：在数据加载后尝试直方图和散点图，并观察不同图形的选择联动。
 
@@ -69,11 +85,15 @@ W 图标打开权重管理器。常用权重包括 Queen（共边或共点）、
 
 ## 空间自相关分析 {#sec-1-9}
 
+[GeoDa 官方参考：[全局空间自相关与莫兰散点图](https://geodacenter.github.io/workbook/5a_global_auto/lab5a.html)、[局部空间自相关（LISA）](https://geodacenter.github.io/workbook/6a_local_auto/lab6a.html)。]{.geoda-reference}
+
 相关工具包括全局 Moran、局部 Moran/LISA 等。实操：找到入口并记录是否需要先选择空间权重；正式统计检验留到第三章。
 
 ![空间自相关分析](fig/geoda_spatial_autocorrelation.png){#fig:geoda-spatial-autocorrelation width=100%}
 
 ## 时空分析（Space-Time） {#sec-1-10}
+
+[GeoDa 官方参考：[GeoDa 官方工作簿（GeoDa Workbook）](https://geodacenter.github.io/docs/geodaworkbook.pdf)。]{.geoda-reference}
 
 时间管理器等工具可帮助组织多期数据、观察变量随时间变化。单期横截面数据不必强行使用此模块。
 
@@ -81,11 +101,15 @@ W 图标打开权重管理器。常用权重包括 Queen（共边或共点）、
 
 ## 空间回归（Spatial Regression） {#sec-1-11}
 
+[GeoDa 官方参考：[空间回归](https://geodacenter.github.io/workbook/9a_spatial1/lab9a.html)。]{.geoda-reference}
+
 回归界面可选择因变量、解释变量和空间权重，支持 OLS 及部分空间回归模型。实操：观察模型设定区域，不在没有数据和权重的情况下编造估计结果。
 
 ![空间回归（Spatial Regression）](fig/geoda_spatial_regression.png){#fig:geoda-spatial-regression width=100%}
 
 ## 当前版本的 Clusters 菜单 {#sec-1-12}
+
+[GeoDa 官方参考：[局部空间自相关（LISA）](https://geodacenter.github.io/workbook/6a_local_auto/lab6a.html)。]{.geoda-reference}
 
 提供的 GeoDa 1.22.1 截图包含独立的 Clusters 菜单。它不必对应单独的浮动工具栏分组；不同版本请以实际界面为准。
 

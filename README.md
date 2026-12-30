@@ -15,6 +15,12 @@
 | 第三章 | 空间自相关分析：全局 Moran's I、三种推断、空间滞后与 Moran 散点图 | [阅读第三章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/03-spatial-autocorrelation.html) |
 | 第四章 | 蒙特卡洛模拟（一）检验统计量 | [阅读第四章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/04-monte-carlo-tests.html) |
 
+## 版式与 GeoDa 官方引用
+
+版式基于 [wzh621 的《高等统计学》中文版](https://github.com/wzh621/Advanced-Statistics-xjufe)。本书沿用其目录配置和蓝绿配色，采用衬线正文、连续章节、居中图注和打印版式。`_output.yml` 配置 Bookdown，`book-theme.css` 同时用于全书构建和 `docs/` 发布页。
+
+有关 GeoDa 的界面、地图、权重、空间自相关和空间回归，正文各节链接到对应的官方资料。[GeoDa 官方文档](https://geodacenter.github.io/documentation)
+
 ## 特色
 
 - **左侧多级章节目录**：滚动时自动高亮当前小节，支持折叠、点击定位与手机端展开；右侧提供本页小节目录。

@@ -4,6 +4,7 @@
 <title>GeoDa 软件界面与基础操作 | 空间计量经济学</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="toc-preview.css">
+<link rel="stylesheet" href="book-theme.css">
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head><body><div class="book-layout">
 <nav class="book-sidebar" aria-label="全书目录"><a class="toc-title" href="index.html">空间计量经济学</a><a href="index.html">前言</a><div class="toc-chapter"><a href="01-geoda-interface.html" aria-current="page">1 GeoDa 软件界面与基础操作</a><details open><summary>展开或收起 1 GeoDa 软件界面与基础操作</summary><ol><li><a href="01-geoda-interface.html#sec-1-1">1.1 主界面与功能入口</a><ol class="subsections"><li><a href="01-geoda-interface.html#主窗口">1.1.1 主窗口</a></li><li><a href="01-geoda-interface.html#sec-1-2">1.1.2 菜单栏（Menu）</a></li><li><a href="01-geoda-interface.html#sec-1-3">1.1.3 浮动工具栏（Floating Toolbar）</a></li></ol></li><li><a href="01-geoda-interface.html#sec-1-4">1.2 从文件到分析对象</a><ol class="subsections"><li><a href="01-geoda-interface.html#数据输入data-entry">1.2.1 数据输入（Data Entry）</a></li><li><a href="01-geoda-interface.html#sec-1-5">1.2.2 属性表（Table Functionality）</a></li><li><a href="01-geoda-interface.html#sec-1-6">1.2.3 空间权重管理（Weights Manager）</a></li></ol></li><li><a href="01-geoda-interface.html#sec-1-7">1.3 地图、图表与空间分析</a><ol class="subsections"><li><a href="01-geoda-interface.html#地图与地理可视化mapping">1.3.1 地图与地理可视化（Mapping）</a></li><li><a href="01-geoda-interface.html#sec-1-8">1.3.2 探索性数据分析（EDA）</a></li><li><a href="01-geoda-interface.html#sec-1-9">1.3.3 空间自相关分析</a></li></ol></li><li><a href="01-geoda-interface.html#sec-1-10">1.4 分析功能的延伸</a><ol class="subsections"><li><a href="01-geoda-interface.html#时空分析space-time">1.4.1 时空分析（Space-Time）</a></li><li><a href="01-geoda-interface.html#sec-1-11">1.4.2 空间回归（Spatial Regression）</a></li><li><a href="01-geoda-interface.html#sec-1-12">1.4.3 当前版本的 Clusters 菜单</a></li></ol></li><li><a href="01-geoda-interface.html#本章小结">1.5 本章小结</a></li></ol></details></div><div class="toc-chapter"><a href="02-spatial-data-weights.html">2 导入空间数据与构建空间权重</a><details><summary>展开或收起 2 导入空间数据与构建空间权重</summary><ol><li><a href="02-spatial-data-weights.html#sec-2-1">2.1 空间文件与统计表</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#sec-2-2">2.1.1 Shapefile 的组成</a></li><li><a href="02-spatial-data-weights.html#sec-2-3">2.1.2 几何视图与坐标参考系</a></li><li><a href="02-spatial-data-weights.html#sec-2-4">2.1.3 Excel 表格视图与 CSV 字段</a></li><li><a href="02-spatial-data-weights.html#point-shapefile">2.1.4 点 Shapefile 的基本属性</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-5">2.2 用唯一标识连接几何与属性</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#连接键与基数">2.2.1 连接键与基数</a></li><li><a href="02-spatial-data-weights.html#workflow-original-vector">2.2.2 在 GeoDa 中按键合并</a></li><li><a href="02-spatial-data-weights.html#在-r-中核对连接">2.2.3 在 R 中核对连接</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-6">2.3 空间权重的定义与构造</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#邻接规则queen-与-rook">2.3.1 邻接规则：Queen 与 Rook</a></li><li><a href="02-spatial-data-weights.html#sec-2-7">2.3.2 距离规则：阈值与最近邻</a></li><li><a href="02-spatial-data-weights.html#sec-2-8">2.3.3 GeoDa 与 R 的权重表示</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-9">2.4 权重检查与专题地图</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#id-顺序孤岛与对称性">2.4.1 ID 顺序、孤岛与对称性</a></li><li><a href="02-spatial-data-weights.html#sec-2-10">2.4.2 犯罪指标的分级展示</a></li></ol></li><li><a href="02-spatial-data-weights.html#本章小结">2.5 本章小结</a></li></ol></details></div><div class="toc-chapter"><a href="03-spatial-autocorrelation.html">3 空间自相关：空间滞后与 Moran 指数</a><details><summary>展开或收起 3 空间自相关：空间滞后与 Moran 指数</summary><ol><li><a href="03-spatial-autocorrelation.html#sec-3-1">3.1 空间滞后的含义</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#sec-3-2">3.1.1 从邻居值到空间滞后</a></li><li><a href="03-spatial-autocorrelation.html#sec-3-3">3.1.2 空间滞后与变量顺序</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#sec-3-4">3.2 全局 Moran 指数</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#定义与方向">3.2.1 定义与方向</a></li><li><a href="03-spatial-autocorrelation.html#sec-3-5">3.2.2 正态近似与随机化方差</a></li><li><a href="03-spatial-autocorrelation.html#sec-3-6">3.2.3 置换检验</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#sec-3-9">3.3 Moran 散点图与局部关联</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#斜率与四个象限">3.3.1 斜率与四个象限</a></li><li><a href="03-spatial-autocorrelation.html#sec-3-10">3.3.2 在 GeoDa 中阅读结果</a></li><li><a href="03-spatial-autocorrelation.html#局部-moran-指数与聚集图">3.3.3 局部 Moran 指数与聚集图</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#本章小结">3.4 本章小结</a></li></ol></details></div><div class="toc-chapter"><a href="04-monte-carlo-tests.html">4 蒙特卡洛模拟（一）检验统计量</a><details><summary>展开或收起 4 蒙特卡洛模拟（一）检验统计量</summary><ol><li><a href="04-monte-carlo-tests.html#ch4-design">4.1 目标</a></li><li><a href="04-monte-carlo-tests.html#ch4-rng">4.2 生成随机变量</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-rng-example">4.2.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-rng-exercise">4.2.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-matrices">4.3 基础矩阵运算操作</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-matrix-example">4.3.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-matrix-exercise">4.3.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-lattice">4.4 为栅格图创建空间权重</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-lattice-example">4.4.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-lattice-exercise">4.4.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-weights">4.5 转换空间权重为矩阵</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-weights-example">4.5.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-weights-exercise">4.5.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-simulation">4.6 模拟实验</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-moran">4.6.1 用矩阵运算获得莫兰指数</a></li><li><a href="04-monte-carlo-tests.html#ch4-moments">4.6.2 莫兰指数的理论矩</a></li><li><a href="04-monte-carlo-tests.html#ch4-inference">4.6.3 推断</a></li><li><a href="04-monte-carlo-tests.html#ch4-plan">4.6.4 建立实验</a></li><li><a href="04-monte-carlo-tests.html#ch4-loop">4.6.5 模拟循环</a></li><li><a href="04-monte-carlo-tests.html#ch4-results">4.6.6 分析结果</a></li><li><a href="04-monte-carlo-tests.html#ch4-sim-exercise">4.6.7 练习</a></li></ol></li></ol></details></div></nav>
@@ -12,11 +13,13 @@
 把地图、属性表和统计图放在同一个分析环境中。本章沿着导入、核对、探索与建模的顺序介绍主要功能，界面图采用原项目提供的
 GeoDa 1.22.1 素材。</p>
 <h2 id="sec-1-1">1.1 主界面与功能入口</h2>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/documentation">GeoDa 官方文档与用户指南</a>。</p>
 <h3 id="主窗口">1.1.1 主窗口</h3>
 <p>启动 GeoDa 后，主窗口提供菜单栏（Menu）和浮动工具栏（Floating
 Toolbar）。菜单栏按功能分类组织命令，工具栏以图标提供快捷入口。本章基于提供的
 GeoDa 1.22.1 界面材料；其他版本的图标和菜单名称可能不同。</p>
 <h3 id="sec-1-2">1.1.2 菜单栏（Menu）</h3>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/docs/geodaworkbook.pdf">GeoDa 官方工作簿（GeoDa Workbook）</a>。</p>
 <p>菜单栏包含
 File、Edit、Tools、Table、Map、Explore、Clusters、Space、Time、Regression、Options、Help。File
 管理项目与数据；Table 处理属性；Map 生成地图；Explore
@@ -78,6 +81,7 @@ alt="菜单栏（Menu）" />
 </tbody>
 </table>
 <h3 id="sec-1-3">1.1.3 浮动工具栏（Floating Toolbar）</h3>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/docs/geodaworkbook.pdf">GeoDa 官方工作簿（GeoDa Workbook）</a>。</p>
 <p>浮动工具栏集中常用入口。下面按照数据输入、属性表、空间权重、地图、探索性数据分析、空间自相关、时空分析和空间回归八个功能组逐一认识。</p>
 <figure id="fig:geoda-toolbar">
 <img src="fig/geoda_toolbar.png" style="width:100.0%"
@@ -85,6 +89,7 @@ alt="浮动工具栏（Floating Toolbar）" />
 <figcaption>图 1.2 浮动工具栏（Floating Toolbar）</figcaption>
 </figure>
 <h2 id="sec-1-4">1.2 从文件到分析对象</h2>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/docs/geodaworkbook.pdf">GeoDa 官方工作簿（GeoDa Workbook）</a>。</p>
 <h3 id="数据输入data-entry">1.2.1 数据输入（Data Entry）</h3>
 <p>红框标出打开、关闭与保存项目。导入空间图层后，地图和属性表通过同一组观测单元联动。保存项目用于保留分析上下文，导出图层则用于保存数据。</p>
 <figure id="fig:geoda-data-entry">
@@ -93,6 +98,7 @@ alt="数据输入（Data Entry）" />
 <figcaption>图 1.3 数据输入（Data Entry）</figcaption>
 </figure>
 <h3 id="sec-1-5">1.2.2 属性表（Table Functionality）</h3>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/docs/geodaworkbook.pdf">GeoDa 官方工作簿（GeoDa Workbook）</a>。</p>
 <p>属性表用于查看空间单元的字段和观测值，并支持变量编辑、查询、筛选与计算。</p>
 <figure id="fig:geoda-table">
 <img src="fig/geoda_table.png" style="width:100.0%"
@@ -100,6 +106,7 @@ alt="属性表（Table Functionality）" />
 <figcaption>图 1.4 属性表（Table Functionality）</figcaption>
 </figure>
 <h3 id="sec-1-6">1.2.3 空间权重管理（Weights Manager）</h3>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/workbook/4a_contig_weights/lab4a.html">邻接权重</a>、<a href="https://geodacenter.github.io/workbook/4b_dist_weights/lab4b.html">距离权重</a>。</p>
 <p>W 图标打开权重管理器。常用权重包括
 Queen（共边或共点）、Rook（共边）、距离阈值和 k 近邻。</p>
 <figure id="fig:geoda-weights-manager">
@@ -108,6 +115,7 @@ alt="空间权重管理（Weights Manager）" />
 <figcaption>图 1.5 空间权重管理（Weights Manager）</figcaption>
 </figure>
 <h2 id="sec-1-7">1.3 地图、图表与空间分析</h2>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/workbook/3a_mapping/lab3a.html">地图与分级显示</a>。</p>
 <h3 id="地图与地理可视化mapping">1.3.1 地图与地理可视化（Mapping）</h3>
 <p>专题地图可按分位数、等距、自然断点等方式着色。同一变量采用不同断点时会呈现不同的视觉分组，因此跨地图比较宜使用一致的分级口径。</p>
 <figure id="fig:geoda-mapping">
@@ -116,6 +124,7 @@ alt="地图与地理可视化（Mapping）" />
 <figcaption>图 1.6 地图与地理可视化（Mapping）</figcaption>
 </figure>
 <h3 id="sec-1-8">1.3.2 探索性数据分析（EDA）</h3>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/docs/geodaworkbook.pdf">GeoDa 官方工作簿（GeoDa Workbook）</a>。</p>
 <p>直方图、箱线图、散点图、散点图矩阵等用于观察分布、异常值与变量关联。</p>
 <figure id="fig:geoda-eda">
 <img src="fig/geoda_eda.png" style="width:100.0%"
@@ -123,6 +132,7 @@ alt="探索性数据分析（EDA）" />
 <figcaption>图 1.7 探索性数据分析（EDA）</figcaption>
 </figure>
 <h3 id="sec-1-9">1.3.3 空间自相关分析</h3>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/workbook/5a_global_auto/lab5a.html">全局空间自相关与莫兰散点图</a>、<a href="https://geodacenter.github.io/workbook/6a_local_auto/lab6a.html">局部空间自相关（LISA）</a>。</p>
 <p>相关工具包括全局 Moran、局部 Moran/LISA 等。</p>
 <figure id="fig:geoda-spatial-autocorrelation">
 <img src="fig/geoda_spatial_autocorrelation.png" style="width:100.0%"
@@ -130,6 +140,7 @@ alt="空间自相关分析" />
 <figcaption>图 1.8 空间自相关分析</figcaption>
 </figure>
 <h2 id="sec-1-10">1.4 分析功能的延伸</h2>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/docs/geodaworkbook.pdf">GeoDa 官方工作簿（GeoDa Workbook）</a>。</p>
 <h3 id="时空分析space-time">1.4.1 时空分析（Space-Time）</h3>
 <p>时间管理器等工具可帮助组织多期数据、观察变量随时间变化。单期横截面数据不必强行使用此模块。</p>
 <figure id="fig:geoda-space-time">
@@ -138,6 +149,7 @@ alt="时空分析（Space-Time）" />
 <figcaption>图 1.9 时空分析（Space-Time）</figcaption>
 </figure>
 <h3 id="sec-1-11">1.4.2 空间回归（Spatial Regression）</h3>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/workbook/9a_spatial1/lab9a.html">空间回归</a>。</p>
 <p>回归界面可选择因变量、解释变量和空间权重，支持 OLS
 及部分空间回归模型。</p>
 <figure id="fig:geoda-spatial-regression">
@@ -146,6 +158,7 @@ alt="空间回归（Spatial Regression）" />
 <figcaption>图 1.10 空间回归（Spatial Regression）</figcaption>
 </figure>
 <h3 id="sec-1-12">1.4.3 当前版本的 Clusters 菜单</h3>
+<p class="geoda-reference">GeoDa 官方参考：<a href="https://geodacenter.github.io/workbook/6a_local_auto/lab6a.html">局部空间自相关（LISA）</a>。</p>
 <p>提供的 GeoDa 1.22.1 截图包含独立的 Clusters
 菜单。它不必对应单独的浮动工具栏分组；不同版本请以实际界面为准。</p>
 <figure id="fig:geoda-clusters-current">
