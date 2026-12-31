@@ -11,8 +11,8 @@
 | 章节 | 内容 | 在线阅读 |
 |---|---|---|
 | 第一章 | GeoDa 软件界面与基础操作（12 个功能区 + 实操验收） | [阅读第一章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/01-geoda-interface.html) |
-| 第二章 | 导入空间数据与构建空间权重（Columbus / POLICE，Queen / Rook / 5NN） | [阅读第二章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/02-spatial-data-weights.html) |
-| 第三章 | 空间自相关分析：全局 Moran's I、三种推断、空间滞后与 Moran 散点图 | [阅读第三章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/03-spatial-autocorrelation.html) |
+| 第二章 | 三种地图、手算与交互核对空间权重、按 FIPS 合并犯罪指标 | [阅读第二章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/02-spatial-data-weights.html) |
+| 第三章 | 从格网图理解正负空间自相关，再计算与检验莫兰指数 | [阅读第三章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/03-spatial-autocorrelation.html) |
 | 第四章 | 蒙特卡洛模拟（一）检验统计量 | [阅读第四章](https://openstat-lab.github.io/test-Spatial-bookdown-v2/04-monte-carlo-tests.html) |
 
 ## 版式与 GeoDa 官方引用

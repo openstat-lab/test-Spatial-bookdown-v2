@@ -1,6 +1,16 @@
 # 空间自相关分析：Moran 指数与空间滞后 {#spatial-autocorrelation}
 
-本章回答一个核心问题：**如何衡量相邻地区之间的相似程度？**先用第二章建立的邻接关系构造空间权重，再计算全局 Moran\'s I，用正态、随机化与置换三种方式判断它是否显著，最后构造空间滞后变量并画出 Moran 散点图。各代码块下方展示运行结果和读法。
+本章回答一个核心问题：**如何衡量相邻地区之间的相似程度？**
+
+先固定同一张 4×4 格网和同一套 Rook 邻接，只改变属性值的位置。图 \@ref(fig:autocorrelation-intuition) 的两个面板各有 8 个高值（H）和 8 个低值（L）。
+
+```{r autocorrelation-intuition, echo=FALSE, fig.cap="同一格网上的正、负空间自相关示意"}
+knitr::include_graphics("figure/figure3_2_autocorrelation.png", auto_pdf = TRUE)
+```
+
+- **左图：正空间自相关（positive spatial autocorrelation）。** 高值聚在左侧，低值聚在右侧。24 对共边邻居中，只有中间分界线上的 4 对一高一低，其余 20 对同类。
+- **右图：负空间自相关（negative spatial autocorrelation）。** 高低值像棋盘一样交替，24 对共边邻居全部一高一低。
+- **从图到统计量。** 两幅图的高低值个数相同，区别在于谁与谁相邻。莫兰指数（Moran’s \(I\)）用同一套权重汇总相邻取值相对均值是同向还是反向。后续再用检验判断观测指数在随机排列下是否常见。
 
 ::: callout
 **阅读路线：**理解 listw 的六种标准化方式并构造权重 → 写出 Moran\'s I 公式 → 在 Columbus 上做正态/随机化检验 → 做置换检验 → 在 POLICE 上重复 → 构造空间滞后 → Moran 散点图 → GeoDa 对照 → 综合复核。
@@ -1001,7 +1011,9 @@ abline(v = morpermCRIME$statistic,lwd = 2,col = 4)
 detach(columbus)
 ```
 
-![Columbus CRIME 的置换参考分布与观测指数](figure/figure3_1_columbus_permutation.png){#fig:ch3-permutation}
+```{r ch3-permutation, echo=FALSE, fig.cap="Columbus CRIME 的置换参考分布与观测指数"}
+knitr::include_graphics("figure/figure3_1_columbus_permutation.png", auto_pdf = TRUE)
+```
 
 - **右侧竖线。** 竖线标出原数据的 $I_{\mathrm{obs}}=0.48577$。它用 49 个 Columbus 社区的 `CRIME` 和 Queen 权重 `colqueen` 计算，代表地图上实际观测到的空间排列。
 - **左侧参考分布。** 直方图和密度曲线汇总 99 次重排的指数。每次都保留同样的 49 个 `CRIME` 值和同一套权重，只改变取值落在哪个社区。直方图的观测计数都落在竖线左侧，说明这 99 次随机重排均未产生同样强的正向空间聚集。
@@ -2645,84 +2657,5 @@ Local Geary 衡量局部地区与邻居的差异。读数：Univariate 显著性
 .ch3-animation .path-frame img { max-height: min(60vh, 480px); }
 .ch3-animation .path-frame { min-height: 0; }
 </style>
-<script>
-document.querySelectorAll('.ch3-animation').forEach((path) => {
-  const frames = Array.from(path.querySelectorAll('.path-frame'));
-  const picker = document.createElement('div');
-  picker.className = 'path-picker';
-  const controls = document.createElement('div');
-  controls.className = 'path-controls';
-
-  function button(label, action) {
-    const element = document.createElement('button');
-    element.type = 'button';
-    element.textContent = label;
-    element.addEventListener('click', action);
-    return element;
-  }
-
-  const previous = button('上一步', () => jump(index - 1));
-  const next = button('下一步', () => jump(index + 1));
-  const play = button('播放动画', toggle);
-  const status = document.createElement('span');
-  status.setAttribute('role', 'status');
-  const steps = frames.map((frame, position) => {
-    const name = frame.dataset.step;
-    const step = button(name, () => jump(position));
-    picker.append(step);
-    return step;
-  });
-  controls.append(play, previous, next, status);
-  picker.setAttribute('role', 'group');
-  picker.setAttribute('aria-label', '选择操作步骤');
-  const stage = path.querySelector('.path-frames');
-  stage.before(picker);
-  stage.after(controls);
-
-  let index = 0;
-  let timer;
-  const delay = 4500;
-
-  function render() {
-    frames.forEach((frame, position) => {
-      const active = position === index;
-      frame.hidden = !active;
-      if (active) steps[position].setAttribute('aria-current', 'step');
-      else steps[position].removeAttribute('aria-current');
-    });
-    previous.disabled = index === 0;
-    next.disabled = index === frames.length - 1;
-    status.textContent = (index + 1) + ' / ' + frames.length;
-    play.textContent = timer !== undefined ? '暂停' :
-      index === frames.length - 1 ? '重播' : index === 0 ? '播放动画' : '继续播放';
-  }
-
-  function stop() {
-    window.clearInterval(timer);
-    timer = undefined;
-  }
-
-  function jump(position) {
-    stop();
-    index = position;
-    render();
-  }
-
-  function toggle() {
-    if (timer !== undefined) {
-      stop();
-    } else {
-      if (index === frames.length - 1) index = 0;
-      timer = window.setInterval(() => {
-        index += 1;
-        if (index === frames.length - 1) stop();
-        render();
-      }, delay);
-    }
-    render();
-  }
-
-  render();
-});
-</script>
+<script defer src="fig/geoda-replay.js"></script>
 ```

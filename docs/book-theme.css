@@ -53,3 +53,108 @@ figure > figcaption, .book .book-body .caption { text-align: center; }
   h2, h3 { break-after: avoid; }
   figure { break-inside: avoid; }
 }
+.geoda-replay.operation-path { padding: .5rem; background: transparent; border: 0; }
+.geoda-window { border: 1px solid #8898a7; background: #edf1f5; color: #182b3c; font: 14px/1.5 system-ui, sans-serif; }
+.geoda-titlebar { padding: .55rem .8rem; color: white; background: #234766; font-weight: 650; }
+.geoda-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; padding: .45rem .7rem; border-bottom: 1px solid #cbd4dd; }
+.geoda-toolbar label { display: flex; align-items: center; gap: .4rem; max-width: 100%; }
+.geoda-toolbar select, .geoda-toolbar button, .geoda-zoom button {
+  max-width: 100%; min-height: 32px; font: inherit; border: 1px solid #8295a8;
+  border-radius: 2px; padding: .2rem .45rem; background: #fff; color: #182b3c;
+}
+.geoda-toolbar button:disabled { opacity: .5; }
+.geoda-replay .geoda-window .path-frames { margin: 0; min-height: clamp(280px, 48vh, 500px); border: 0; border-radius: 0; }
+.geoda-replay .geoda-window .path-frame { padding: .85rem; }
+.geoda-replay .geoda-window .path-frame img { display: block; margin: .65rem auto; max-height: min(49vh, 440px); cursor: zoom-in; }
+.geoda-replay .path-frame[hidden] { display: none !important; }
+.geoda-status { border-top: 1px solid #cbd4dd; border-bottom: 0; }
+.geoda-status output { margin-inline-start: auto; }
+.geoda-zoom { max-width: 94vw; max-height: 94vh; padding: .65rem; border: 1px solid #8295a8; }
+.geoda-zoom::backdrop { background: #101c29b8; }
+.geoda-zoom img { display: block; max-width: 88vw; max-height: 80vh; margin-top: .5rem; }
+.geoda-window { background: #f0f0f0; border-color: #9c9c9c; border-radius: 6px; }
+.geoda-window .geoda-titlebar {
+  position: relative; border-radius: 5px 5px 0 0;
+  background: #f3f3f3; color: #242424; font-weight: 400;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.geoda-menubar, .geoda-native-tools {
+  display: flex; flex-wrap: wrap; align-items: center;
+  background: #fff; border-bottom: 1px solid #e1e1e1;
+}
+.geoda-menu { position: relative; margin: 0; }
+.geoda-menu-label {
+  display: block; padding: 3px 7px; color: #252525;
+  font: 12px/1.5 "Segoe UI", sans-serif; text-decoration: none; list-style: none;
+}
+.geoda-menu-label::-webkit-details-marker { display: none; }
+.geoda-menu-label:is(a, summary):hover, .geoda-menu[open] > summary { background: #e5f1fb; }
+.geoda-menu .geoda-menu-items {
+  position: absolute; z-index: 20; min-width: max-content;
+  background: #fafafa; border: 1px solid #aaa; box-shadow: 2px 3px 7px #0002;
+}
+.geoda-menu-items button {
+  display: block; width: 100%; padding: 5px 12px; text-align: left;
+  border: 0; background: transparent; color: inherit; font: inherit;
+}
+.geoda-menu-items button:hover { background: #e5f1fb; }
+.geoda-native-tools { gap: 6px; min-height: 46px; padding: 3px 8px; }
+.geoda-native-tools button {
+  border: 1px solid transparent; background: transparent; color: #272727;
+  min-width: 34px; min-height: 34px; padding: 0 4px; font: 700 22px/1 "Segoe UI", sans-serif;
+}
+.geoda-native-tools button:enabled:hover { background: #e5f1fb; border-color: #a4c7e4; }
+.geoda-native-tools button:disabled, .geoda-unavailable { color: #666; }
+.geoda-window .geoda-toolbar { background: #f3f3f3; }
+#geoda-lab { margin: 1.4rem 0; border: 1px solid #a3a3a3; border-radius: 6px; background: #f0f0f0; color: #222; font: 13px/1.45 "Segoe UI", "Microsoft YaHei", sans-serif; }
+#geoda-lab p { margin: .55rem 0; font: inherit; }
+.lab-title, .lab-dialog > header { background: #f5f2e9; padding: 5px 9px; }
+.lab-menu, .lab-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1px; background: white; padding: 2px 6px; border-bottom: 1px solid #ddd; }
+.lab-menu > span, .lab-menu summary { padding: 2px 5px; list-style: none; }
+.lab-menu summary::-webkit-details-marker { display: none; }
+.lab-menu details { position: relative; }
+.lab-menu details button { position: absolute; z-index: 3; min-width: max-content; }
+#geoda-lab button, #geoda-lab input, #geoda-lab select { font: inherit; color: inherit; }
+#geoda-lab button { padding: 3px 8px; border: 1px solid #bcbcbc; border-radius: 3px; background: #fafafa; }
+#geoda-lab button:enabled:hover { background: #e6f2fd; border-color: #78ade0; }
+#geoda-lab button:disabled { opacity: .48; }
+.lab-tools { min-height: 43px; }
+.lab-tools button { min-width: 39px; color: #67418a !important; font-size: 19px !important; }
+.lab-workspace { position: relative; background: #fff; min-height: 425px; }
+.lab-workspace svg { display: block; width: 100%; max-height: 480px; }
+.lab-workspace svg path { fill: #c9dce6; stroke: #667780; stroke-width: .8; cursor: pointer; }
+.lab-workspace svg path.selected { fill: #efbe4d; }
+.lab-overlay { position: absolute; inset: 0; overflow: auto; padding: 8px; background: #ffffffb0; }
+.lab-overlay[hidden] { display: none; }
+.lab-dialog { max-width: 680px; margin: 0 auto; border: 1px solid #a7a7a7; background: #f0f0f0; border-radius: 5px; box-shadow: 0 2px 7px #0002; }
+.lab-dialog > header { display: flex; justify-content: space-between; align-items: center; }
+.lab-dialog > .lab-dialog { margin: 8px; }
+.lab-body { padding: 10px; }
+.lab-body footer { display: flex; justify-content: center; gap: 7px; padding-top: 12px; }
+.lab-connect { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; }
+.lab-connect > div, .lab-body fieldset { border: 1px solid #d5d5d5; background: #fafafa; padding: 6px; min-width: 0; }
+.lab-tabs { display: flex; flex-wrap: wrap; gap: 3px; }
+.lab-tabs > * { padding: 3px 6px; background: #eaeaea; }
+.lab-tabs b { background: white; font-weight: normal; }
+#geoda-lab .lab-drop { display: block; width: 85%; margin: 12px auto; height: 75px; border-style: dashed; color: #666; }
+.lab-table { max-height: 310px; overflow: auto; }
+#geoda-lab table { margin: 0; font: inherit; }
+#geoda-lab td, #geoda-lab th { padding: 3px 7px; white-space: nowrap; border: 1px solid #ddd; }
+.lab-table tbody tr { cursor: pointer; }
+.lab-table tr.selected { background: #f4d284; }
+.lab-weights { max-width: 350px; margin: 0 auto; }
+.lab-manager-buttons { display: flex; justify-content: center; gap: 6px; }
+.lab-weights select { display: block; width: 100%; }
+#geoda-lab .lab-weights th { background: #a7c44a; color: white; }
+.lab-status { min-height: 23px; padding: 3px 8px; border-top: 1px solid #ccc; }
+@media (max-width: 540px) { .lab-connect { grid-template-columns: 1fr; } }
+.lab-dialog.lab-weight-manager { max-width: 355px; }
+.lab-weight-manager .lab-weights table { min-height: 150px; }
+.lab-weight-manager .lab-weight-creation { max-width: 646px; }
+.lab-weight-creation fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: .3rem .6rem; min-height: 130px; }
+.lab-weight-manager footer { flex-wrap: wrap; }
+.lab-histogram div { margin-block: .35rem; padding: .25rem .4rem; background: linear-gradient(90deg, #a7c44a var(--bar), #fff var(--bar)); }
+#geoda-lab .lab-weight-creation fieldset[hidden] { display: none; }
+#geoda-lab .lab-tabs button[aria-pressed="true"] { background: white; border-bottom-color: white; }
+#geoda-lab svg path.lab-neighbor { fill: #a7c44a; }
+#geoda-lab svg .lab-links { pointer-events: none; stroke: #60428a; stroke-width: 1.65; }

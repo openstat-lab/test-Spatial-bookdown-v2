@@ -1,89 +1,409 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>蒙特卡洛模拟（一）检验统计量 | 空间计量经济学</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="toc-preview.css">
-<link rel="stylesheet" href="book-theme.css">
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-</head><body><div class="book-layout">
-<nav class="book-sidebar" aria-label="全书目录"><a class="toc-title" href="index.html">空间计量经济学</a><a href="index.html">前言</a><div class="toc-chapter"><a href="01-geoda-interface.html">1 GeoDa 软件界面与基础操作</a><details><summary>展开或收起 1 GeoDa 软件界面与基础操作</summary><ol><li><a href="01-geoda-interface.html#sec-1-1">1.1 GeoDa 软件界面概览</a></li><li><a href="01-geoda-interface.html#sec-1-2">1.2 菜单栏（Menu）</a></li><li><a href="01-geoda-interface.html#sec-1-3">1.3 浮动工具栏（Floating Toolbar）</a></li><li><a href="01-geoda-interface.html#sec-1-4">1.4 数据输入（Data Entry）</a></li><li><a href="01-geoda-interface.html#sec-1-5">1.5 属性表（Table Functionality）</a></li><li><a href="01-geoda-interface.html#sec-1-6">1.6 空间权重管理（Weights Manager）</a></li><li><a href="01-geoda-interface.html#sec-1-7">1.7 地图与地理可视化（Mapping）</a></li><li><a href="01-geoda-interface.html#sec-1-8">1.8 探索性数据分析（EDA）</a></li><li><a href="01-geoda-interface.html#sec-1-9">1.9 空间自相关分析</a></li><li><a href="01-geoda-interface.html#sec-1-10">1.10 时空分析（Space-Time）</a></li><li><a href="01-geoda-interface.html#sec-1-11">1.11 空间回归（Spatial Regression）</a></li><li><a href="01-geoda-interface.html#sec-1-12">1.12 当前版本的 Clusters 菜单</a></li></ol></details></div><div class="toc-chapter"><a href="02-spatial-data-weights.html">2 导入空间数据与构建空间权重</a><details><summary>展开或收起 2 导入空间数据与构建空间权重</summary><ol><li><a href="02-spatial-data-weights.html#sec-2-1">2.1 空间文件与统计表</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#sec-2-2">2.1.1 Shapefile 的组成</a></li><li><a href="02-spatial-data-weights.html#sec-2-3">2.1.2 几何视图与坐标参考系</a></li><li><a href="02-spatial-data-weights.html#sec-2-4">2.1.3 Excel 表格视图与 CSV 字段</a></li><li><a href="02-spatial-data-weights.html#point-shapefile">2.1.4 点 Shapefile 的基本属性</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-5">2.2 用唯一标识连接几何与属性</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#连接键与基数">2.2.1 连接键与基数</a></li><li><a href="02-spatial-data-weights.html#连接前的检查">2.2.2 连接前的检查</a></li></ol></li><li><a href="02-spatial-data-weights.html#police-merge-gallery">2.3 POLICE 空间图层的属性连接</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#police-join-inputs">2.3.1 边界图层与属性数据的准备</a></li><li><a href="02-spatial-data-weights.html#police-join-key">2.3.2 基于 FIPS 的属性连接</a></li><li><a href="02-spatial-data-weights.html#police-join-output">2.3.3 合并结果的核对与导出</a></li><li><a href="02-spatial-data-weights.html#在-r-中核对连接">2.3.4 在 R 中核对连接</a></li></ol></li><li><a href="02-spatial-data-weights.html#datasets-columbus-police">2.4 合并后的 Shapefile 与分析变量</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#完整图层的几何与统计属性">2.4.1 完整图层的几何与统计属性</a></li><li><a href="02-spatial-data-weights.html#导入与属性检查">2.4.2 导入与属性检查</a></li><li><a href="02-spatial-data-weights.html#从完整图层到空间权重">2.4.3 从完整图层到空间权重</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-6">2.5 空间权重的定义与构造</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#邻接规则queen-与-rook">2.5.1 邻接规则：Queen 与 Rook</a></li><li><a href="02-spatial-data-weights.html#sec-2-7">2.5.2 距离规则：阈值与最近邻</a></li><li><a href="02-spatial-data-weights.html#sec-2-8">2.5.3 GeoDa 与 R 的权重表示</a></li><li><a href="02-spatial-data-weights.html#columbus-邻接与-police-五近邻的结果">2.5.4 Columbus 邻接与 POLICE 五近邻的结果</a></li><li><a href="02-spatial-data-weights.html#读取-geoda-权重并按-id-对齐">2.5.5 读取 GeoDa 权重并按 ID 对齐</a></li></ol></li><li><a href="02-spatial-data-weights.html#sec-2-9">2.6 权重检查与专题地图</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#id-顺序孤岛与对称性">2.6.1 ID 顺序、孤岛与对称性</a></li><li><a href="02-spatial-data-weights.html#sec-2-10">2.6.2 犯罪指标的分级展示</a></li><li><a href="02-spatial-data-weights.html#geoda-与-r-的结果对照">2.6.3 GeoDa 与 R 的结果对照</a></li><li><a href="02-spatial-data-weights.html#常见问题与排查">2.6.4 常见问题与排查</a></li></ol></li><li><a href="02-spatial-data-weights.html#visualization-original-vector">2.7 完整数据的可视化展示：GeoDa 原图与 SVG 对照</a><ol class="subsections"><li><a href="02-spatial-data-weights.html#平行坐标图">2.7.1 平行坐标图</a></li><li><a href="02-spatial-data-weights.html#气泡图">2.7.2 气泡图</a></li><li><a href="02-spatial-data-weights.html#三维散点图">2.7.3 三维散点图</a></li><li><a href="02-spatial-data-weights.html#散点图">2.7.4 散点图</a></li><li><a href="02-spatial-data-weights.html#散点图矩阵">2.7.5 散点图矩阵</a></li><li><a href="02-spatial-data-weights.html#条件地图">2.7.6 条件地图</a></li><li><a href="02-spatial-data-weights.html#条件散点图">2.7.7 条件散点图</a></li><li><a href="02-spatial-data-weights.html#条件箱线图">2.7.8 条件箱线图</a></li><li><a href="02-spatial-data-weights.html#条件直方图">2.7.9 条件直方图</a></li><li><a href="02-spatial-data-weights.html#箱线图">2.7.10 箱线图</a></li><li><a href="02-spatial-data-weights.html#直方图">2.7.11 直方图</a></li></ol></li><li><a href="02-spatial-data-weights.html#本章小结">2.8 本章小结</a></li></ol></details></div><div class="toc-chapter"><a href="03-spatial-autocorrelation.html">3 空间自相关：空间滞后与 Moran 指数</a><details><summary>展开或收起 3 空间自相关：空间滞后与 Moran 指数</summary><ol><li><a href="03-spatial-autocorrelation.html#s3.1">学习目标与本章路线</a></li><li><a href="03-spatial-autocorrelation.html#s3.2">3.1 从邻接表到空间权重对象</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#s3.3">3.1.1 nb2listw 的用法与权重编码</a></li><li><a href="03-spatial-autocorrelation.html#columbus-与-police-的空间权重">3.1.2 Columbus 与 POLICE 的空间权重</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.4">3.2 全局 Moran 指数与检验方法</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#moran.test-的用法">3.2.1 moran.test 的用法</a></li><li><a href="03-spatial-autocorrelation.html#moran.mc-的用法">3.2.2 moran.mc 的用法</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.5">3.3 Columbus 的解析检验</a></li><li><a href="03-spatial-autocorrelation.html#s3.6">3.4 Columbus 的置换检验与参考分布</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#置换推断">3.4.1 置换推断</a></li><li><a href="03-spatial-autocorrelation.html#绘制推断分布">3.4.2 绘制推断分布</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.7">3.5 POLICE 数据的空间自相关</a></li><li><a href="03-spatial-autocorrelation.html#s3.8">3.6 空间滞后变量</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#columbus-的空间滞后">3.6.1 Columbus 的空间滞后</a></li><li><a href="03-spatial-autocorrelation.html#police-的空间滞后">3.6.2 POLICE 的空间滞后</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.9">3.7 Moran 散点图</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#columbus-的-moran-散点图">3.7.1 Columbus 的 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#标准化的-moran-散点图">3.7.2 标准化的 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#police-的变量与权重对照">3.7.3 POLICE 的变量与权重对照</a></li><li><a href="03-spatial-autocorrelation.html#项目数据的交互图">3.7.4 项目数据的交互图</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.10">3.8 GeoDa 对照操作</a><ol class="subsections"><li><a href="03-spatial-autocorrelation.html#创建空间权重矩阵">3.8.1 创建空间权重矩阵</a></li><li><a href="03-spatial-autocorrelation.html#单变量-moran-散点图">3.8.2 单变量 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#双变量-moran-散点图">3.8.3 双变量 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#经验贝叶斯率-moran-散点图">3.8.4 经验贝叶斯率 Moran 散点图</a></li><li><a href="03-spatial-autocorrelation.html#空间相关图">3.8.5 空间相关图</a></li><li><a href="03-spatial-autocorrelation.html#距离散点图">3.8.6 距离散点图</a></li><li><a href="03-spatial-autocorrelation.html#局部-moran-与-lisa-图">3.8.7 局部 Moran 与 LISA 图</a></li><li><a href="03-spatial-autocorrelation.html#原始截图与图解索引">3.8.8 原始截图与图解索引</a></li></ol></li><li><a href="03-spatial-autocorrelation.html#s3.11">3.9 常见报错与排查</a></li><li><a href="03-spatial-autocorrelation.html#s3.12">3.10 综合复核与小结</a></li></ol></details></div><div class="toc-chapter"><a href="04-monte-carlo-tests.html" aria-current="page">4 蒙特卡洛模拟（一）检验统计量</a><details open><summary>展开或收起 4 蒙特卡洛模拟（一）检验统计量</summary><ol><li><a href="04-monte-carlo-tests.html#ch4-design">4.1 目标</a></li><li><a href="04-monte-carlo-tests.html#ch4-rng">4.2 生成随机变量</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-rng-example">4.2.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-rng-exercise">4.2.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-matrices">4.3 基础矩阵运算操作</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-matrix-example">4.3.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-matrix-exercise">4.3.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-lattice">4.4 为栅格图创建空间权重</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-lattice-example">4.4.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-lattice-exercise">4.4.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-weights">4.5 转换空间权重为矩阵</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-weights-example">4.5.1 例子</a></li><li><a href="04-monte-carlo-tests.html#ch4-weights-exercise">4.5.2 练习</a></li></ol></li><li><a href="04-monte-carlo-tests.html#ch4-simulation">4.6 模拟实验</a><ol class="subsections"><li><a href="04-monte-carlo-tests.html#ch4-moran">4.6.1 用矩阵运算获得莫兰指数</a></li><li><a href="04-monte-carlo-tests.html#ch4-moments">4.6.2 莫兰指数的理论矩</a></li><li><a href="04-monte-carlo-tests.html#ch4-inference">4.6.3 推断</a></li><li><a href="04-monte-carlo-tests.html#ch4-plan">4.6.4 建立实验</a></li><li><a href="04-monte-carlo-tests.html#ch4-loop">4.6.5 模拟循环</a></li><li><a href="04-monte-carlo-tests.html#ch4-results">4.6.6 分析结果</a></li><li><a href="04-monte-carlo-tests.html#ch4-sim-exercise">4.6.7 练习</a></li></ol></li></ol></details></div></nav>
-<main class="book-main"><article><h1 id="monte-carlo-tests">4 蒙特卡洛模拟（一）检验统计量</h1>
-<h2 id="ch4-design">4.1 目标</h2>
+<!DOCTYPE html>
+<html lang="zh-CN" xml:lang="zh-CN">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>4 蒙特卡洛模拟（一）检验统计量 | 空间计量经济学：GeoDa 与 R 实践</title>
+  <meta name="description" content="4 蒙特卡洛模拟（一）检验统计量 | 空间计量经济学：GeoDa 与 R 实践" />
+  <meta name="generator" content="bookdown 0.48 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="4 蒙特卡洛模拟（一）检验统计量 | 空间计量经济学：GeoDa 与 R 实践" />
+  <meta property="og:type" content="book" />
+  
+  
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="4 蒙特卡洛模拟（一）检验统计量 | 空间计量经济学：GeoDa 与 R 实践" />
+  
+  
+  
+
+<meta name="author" content="Spatial Statistics GRP（教学审阅版）" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="03-spatial-autocorrelation.html"/>
+
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="style.css" type="text/css" />
+<link rel="stylesheet" href="book-theme.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="course-title"><a href="./">空间计量经济学</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>前言</a></li>
+<li class="chapter" data-level="1" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html"><i class="fa fa-check"></i><b>1</b> GeoDa 软件界面与基础操作</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-1"><i class="fa fa-check"></i><b>1.1</b> GeoDa 软件界面概览</a></li>
+<li class="chapter" data-level="1.2" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-2"><i class="fa fa-check"></i><b>1.2</b> 菜单栏（Menu）</a></li>
+<li class="chapter" data-level="1.3" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-3"><i class="fa fa-check"></i><b>1.3</b> 浮动工具栏（Floating Toolbar）</a></li>
+<li class="chapter" data-level="1.4" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-4"><i class="fa fa-check"></i><b>1.4</b> 数据输入（Data Entry）</a></li>
+<li class="chapter" data-level="1.5" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-5"><i class="fa fa-check"></i><b>1.5</b> 属性表（Table Functionality）</a></li>
+<li class="chapter" data-level="1.6" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-6"><i class="fa fa-check"></i><b>1.6</b> 空间权重管理（Weights Manager）</a></li>
+<li class="chapter" data-level="1.7" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-7"><i class="fa fa-check"></i><b>1.7</b> 地图与地理可视化（Mapping）</a></li>
+<li class="chapter" data-level="1.8" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-8"><i class="fa fa-check"></i><b>1.8</b> 探索性数据分析（EDA）</a></li>
+<li class="chapter" data-level="1.9" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-9"><i class="fa fa-check"></i><b>1.9</b> 空间自相关分析</a></li>
+<li class="chapter" data-level="1.10" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-10"><i class="fa fa-check"></i><b>1.10</b> 时空分析（Space-Time）</a></li>
+<li class="chapter" data-level="1.11" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-11"><i class="fa fa-check"></i><b>1.11</b> 空间回归（Spatial Regression）</a></li>
+<li class="chapter" data-level="1.12" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-12"><i class="fa fa-check"></i><b>1.12</b> 当前版本的 Clusters 菜单</a></li>
+<li class="chapter" data-level="1.13" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#%E6%9C%AC%E7%AB%A0%E5%AE%9E%E6%93%8D%E9%AA%8C%E6%94%B6"><i class="fa fa-check"></i><b>1.13</b> 本章实操验收</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html"><i class="fa fa-check"></i><b>2</b> 导入空间数据与构建空间权重</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-1"><i class="fa fa-check"></i><b>2.1</b> 空间文件与统计表</a>
+<ul>
+<li class="chapter" data-level="2.1.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-2"><i class="fa fa-check"></i><b>2.1.1</b> 打开地图前，先认文件</a></li>
+<li class="chapter" data-level="2.1.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-3"><i class="fa fa-check"></i><b>2.1.2</b> 从一条边界记录到 82 个县</a></li>
+<li class="chapter" data-level="2.1.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#point-shapefile"><i class="fa fa-check"></i><b>2.1.3</b> 从两列坐标到三个点</a></li>
+<li class="chapter" data-level="2.1.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#map-types"><i class="fa fa-check"></i><b>2.1.4</b> 把点放到县界上</a></li>
+<li class="chapter" data-level="2.1.5" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-4"><i class="fa fa-check"></i><b>2.1.5</b> Excel 表格视图与 CSV 字段</a></li>
+</ul></li>
+<li class="chapter" data-level="2.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-6"><i class="fa fa-check"></i><b>2.2</b> 空间权重的定义与构造</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E9%82%BB%E6%8E%A5%E8%A7%84%E5%88%99queen-%E4%B8%8E-rook"><i class="fa fa-check"></i><b>2.2.1</b> 邻接规则：Queen 与 Rook</a></li>
+<li class="chapter" data-level="2.2.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-7"><i class="fa fa-check"></i><b>2.2.2</b> 距离规则：阈值与最近邻</a></li>
+<li class="chapter" data-level="2.2.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-8"><i class="fa fa-check"></i><b>2.2.3</b> GeoDa 与 R 的权重表示</a></li>
+<li class="chapter" data-level="2.2.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#columbus-%E9%82%BB%E6%8E%A5%E4%B8%8E-police-%E4%BA%94%E8%BF%91%E9%82%BB%E7%9A%84%E7%BB%93%E6%9E%9C"><i class="fa fa-check"></i><b>2.2.4</b> Columbus 邻接与 POLICE 五近邻的结果</a></li>
+<li class="chapter" data-level="2.2.5" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E8%AF%BB%E5%8F%96-geoda-%E6%9D%83%E9%87%8D%E5%B9%B6%E6%8C%89-id-%E5%AF%B9%E9%BD%90"><i class="fa fa-check"></i><b>2.2.5</b> 读取 GeoDa 权重并按 ID 对齐</a></li>
+<li class="chapter" data-level="2.2.6" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#weights-lab"><i class="fa fa-check"></i><b>2.2.6</b> 在 GeoDa 中操作与对照</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-5"><i class="fa fa-check"></i><b>2.3</b> 用唯一标识连接几何与属性</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E8%BF%9E%E6%8E%A5%E9%94%AE%E4%B8%8E%E5%9F%BA%E6%95%B0"><i class="fa fa-check"></i><b>2.3.1</b> 连接键与基数</a></li>
+<li class="chapter" data-level="2.3.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E8%BF%9E%E6%8E%A5%E5%89%8D%E7%9A%84%E6%A3%80%E6%9F%A5"><i class="fa fa-check"></i><b>2.3.2</b> 连接前的检查</a></li>
+</ul></li>
+<li class="chapter" data-level="2.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#police-merge-gallery"><i class="fa fa-check"></i><b>2.4</b> POLICE 空间图层的属性连接</a>
+<ul>
+<li class="chapter" data-level="2.4.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#police-join-inputs"><i class="fa fa-check"></i><b>2.4.1</b> 边界图层与属性数据的准备</a></li>
+<li class="chapter" data-level="2.4.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#police-join-key"><i class="fa fa-check"></i><b>2.4.2</b> 基于 FIPS 的属性连接</a></li>
+<li class="chapter" data-level="2.4.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#police-join-output"><i class="fa fa-check"></i><b>2.4.3</b> 合并结果的核对与导出</a></li>
+<li class="chapter" data-level="2.4.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E5%9C%A8-r-%E4%B8%AD%E6%A0%B8%E5%AF%B9%E8%BF%9E%E6%8E%A5"><i class="fa fa-check"></i><b>2.4.4</b> 在 R 中核对连接</a></li>
+</ul></li>
+<li class="chapter" data-level="2.5" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#datasets-columbus-police"><i class="fa fa-check"></i><b>2.5</b> 合并后的 Shapefile 与分析变量</a>
+<ul>
+<li class="chapter" data-level="2.5.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E5%AE%8C%E6%95%B4%E5%9B%BE%E5%B1%82%E7%9A%84%E5%87%A0%E4%BD%95%E4%B8%8E%E7%BB%9F%E8%AE%A1%E5%B1%9E%E6%80%A7"><i class="fa fa-check"></i><b>2.5.1</b> 完整图层的几何与统计属性</a></li>
+<li class="chapter" data-level="2.5.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E5%AF%BC%E5%85%A5%E4%B8%8E%E5%B1%9E%E6%80%A7%E6%A3%80%E6%9F%A5"><i class="fa fa-check"></i><b>2.5.2</b> 导入与属性检查</a></li>
+<li class="chapter" data-level="2.5.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E4%BB%8E%E5%AE%8C%E6%95%B4%E5%9B%BE%E5%B1%82%E5%88%B0%E7%A9%BA%E9%97%B4%E6%9D%83%E9%87%8D"><i class="fa fa-check"></i><b>2.5.3</b> 从完整图层到空间权重</a></li>
+</ul></li>
+<li class="chapter" data-level="2.6" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-9"><i class="fa fa-check"></i><b>2.6</b> 权重检查与专题地图</a>
+<ul>
+<li class="chapter" data-level="2.6.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#id-%E9%A1%BA%E5%BA%8F%E5%AD%A4%E5%B2%9B%E4%B8%8E%E5%AF%B9%E7%A7%B0%E6%80%A7"><i class="fa fa-check"></i><b>2.6.1</b> ID 顺序、孤岛与对称性</a></li>
+<li class="chapter" data-level="2.6.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-10"><i class="fa fa-check"></i><b>2.6.2</b> 犯罪指标的分级展示</a></li>
+<li class="chapter" data-level="2.6.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#geoda-%E4%B8%8E-r-%E7%9A%84%E7%BB%93%E6%9E%9C%E5%AF%B9%E7%85%A7"><i class="fa fa-check"></i><b>2.6.3</b> GeoDa 与 R 的结果对照</a></li>
+<li class="chapter" data-level="2.6.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E6%8E%92%E6%9F%A5"><i class="fa fa-check"></i><b>2.6.4</b> 常见问题与排查</a></li>
+</ul></li>
+<li class="chapter" data-level="2.7" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#visualization-original-vector"><i class="fa fa-check"></i><b>2.7</b> 完整数据的可视化展示：GeoDa 原图与 SVG 对照</a>
+<ul>
+<li class="chapter" data-level="2.7.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E5%B9%B3%E8%A1%8C%E5%9D%90%E6%A0%87%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.1</b> 平行坐标图</a></li>
+<li class="chapter" data-level="2.7.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%B0%94%E6%B3%A1%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.2</b> 气泡图</a></li>
+<li class="chapter" data-level="2.7.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E4%B8%89%E7%BB%B4%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.3</b> 三维散点图</a></li>
+<li class="chapter" data-level="2.7.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.4</b> 散点图</a></li>
+<li class="chapter" data-level="2.7.5" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%95%A3%E7%82%B9%E5%9B%BE%E7%9F%A9%E9%98%B5"><i class="fa fa-check"></i><b>2.7.5</b> 散点图矩阵</a></li>
+<li class="chapter" data-level="2.7.6" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%9D%A1%E4%BB%B6%E5%9C%B0%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.6</b> 条件地图</a></li>
+<li class="chapter" data-level="2.7.7" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%9D%A1%E4%BB%B6%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.7</b> 条件散点图</a></li>
+<li class="chapter" data-level="2.7.8" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%9D%A1%E4%BB%B6%E7%AE%B1%E7%BA%BF%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.8</b> 条件箱线图</a></li>
+<li class="chapter" data-level="2.7.9" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%9D%A1%E4%BB%B6%E7%9B%B4%E6%96%B9%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.9</b> 条件直方图</a></li>
+<li class="chapter" data-level="2.7.10" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E7%AE%B1%E7%BA%BF%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.10</b> 箱线图</a></li>
+<li class="chapter" data-level="2.7.11" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E7%9B%B4%E6%96%B9%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.11</b> 直方图</a></li>
+</ul></li>
+<li class="chapter" data-level="2.8" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93"><i class="fa fa-check"></i><b>2.8</b> 本章小结</a></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html"><i class="fa fa-check"></i><b>3</b> 空间自相关分析：Moran 指数与空间滞后</a>
+<ul>
+<li class="chapter" data-level="" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.1"><i class="fa fa-check"></i>学习目标与本章路线</a></li>
+<li class="chapter" data-level="3.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.2"><i class="fa fa-check"></i><b>3.1</b> 从邻接表到空间权重对象</a>
+<ul>
+<li class="chapter" data-level="3.1.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.3"><i class="fa fa-check"></i><b>3.1.1</b> nb2listw 的用法与权重编码</a></li>
+<li class="chapter" data-level="3.1.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#columbus-%E4%B8%8E-police-%E7%9A%84%E7%A9%BA%E9%97%B4%E6%9D%83%E9%87%8D"><i class="fa fa-check"></i><b>3.1.2</b> Columbus 与 POLICE 的空间权重</a></li>
+</ul></li>
+<li class="chapter" data-level="3.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.4"><i class="fa fa-check"></i><b>3.2</b> 全局 Moran 指数与检验方法</a>
+<ul>
+<li class="chapter" data-level="3.2.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#moran.test-%E7%9A%84%E7%94%A8%E6%B3%95"><i class="fa fa-check"></i><b>3.2.1</b> moran.test 的用法</a></li>
+<li class="chapter" data-level="3.2.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#moran.mc-%E7%9A%84%E7%94%A8%E6%B3%95"><i class="fa fa-check"></i><b>3.2.2</b> moran.mc 的用法</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.5"><i class="fa fa-check"></i><b>3.3</b> Columbus 的解析检验</a></li>
+<li class="chapter" data-level="3.4" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.6"><i class="fa fa-check"></i><b>3.4</b> Columbus 的置换检验与参考分布</a>
+<ul>
+<li class="chapter" data-level="3.4.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E7%BD%AE%E6%8D%A2%E6%8E%A8%E6%96%AD"><i class="fa fa-check"></i><b>3.4.1</b> 置换推断</a></li>
+<li class="chapter" data-level="3.4.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E7%BB%98%E5%88%B6%E6%8E%A8%E6%96%AD%E5%88%86%E5%B8%83"><i class="fa fa-check"></i><b>3.4.2</b> 绘制推断分布</a></li>
+</ul></li>
+<li class="chapter" data-level="3.5" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.7"><i class="fa fa-check"></i><b>3.5</b> POLICE 数据的空间自相关</a></li>
+<li class="chapter" data-level="3.6" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.8"><i class="fa fa-check"></i><b>3.6</b> 空间滞后变量</a>
+<ul>
+<li class="chapter" data-level="3.6.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#columbus-%E7%9A%84%E7%A9%BA%E9%97%B4%E6%BB%9E%E5%90%8E"><i class="fa fa-check"></i><b>3.6.1</b> Columbus 的空间滞后</a></li>
+<li class="chapter" data-level="3.6.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#police-%E7%9A%84%E7%A9%BA%E9%97%B4%E6%BB%9E%E5%90%8E"><i class="fa fa-check"></i><b>3.6.2</b> POLICE 的空间滞后</a></li>
+</ul></li>
+<li class="chapter" data-level="3.7" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.9"><i class="fa fa-check"></i><b>3.7</b> Moran 散点图</a>
+<ul>
+<li class="chapter" data-level="3.7.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#columbus-%E7%9A%84-moran-%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.7.1</b> Columbus 的 Moran 散点图</a></li>
+<li class="chapter" data-level="3.7.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E6%A0%87%E5%87%86%E5%8C%96%E7%9A%84-moran-%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.7.2</b> 标准化的 Moran 散点图</a></li>
+<li class="chapter" data-level="3.7.3" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#police-%E7%9A%84%E5%8F%98%E9%87%8F%E4%B8%8E%E6%9D%83%E9%87%8D%E5%AF%B9%E7%85%A7"><i class="fa fa-check"></i><b>3.7.3</b> POLICE 的变量与权重对照</a></li>
+<li class="chapter" data-level="3.7.4" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E9%A1%B9%E7%9B%AE%E6%95%B0%E6%8D%AE%E7%9A%84%E4%BA%A4%E4%BA%92%E5%9B%BE"><i class="fa fa-check"></i><b>3.7.4</b> 项目数据的交互图</a></li>
+</ul></li>
+<li class="chapter" data-level="3.8" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.10"><i class="fa fa-check"></i><b>3.8</b> GeoDa 对照操作</a>
+<ul>
+<li class="chapter" data-level="3.8.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E5%88%9B%E5%BB%BA%E7%A9%BA%E9%97%B4%E6%9D%83%E9%87%8D%E7%9F%A9%E9%98%B5"><i class="fa fa-check"></i><b>3.8.1</b> 创建空间权重矩阵</a></li>
+<li class="chapter" data-level="3.8.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E5%8D%95%E5%8F%98%E9%87%8F-moran-%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.2</b> 单变量 Moran 散点图</a></li>
+<li class="chapter" data-level="3.8.3" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E5%8F%8C%E5%8F%98%E9%87%8F-moran-%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.3</b> 双变量 Moran 散点图</a></li>
+<li class="chapter" data-level="3.8.4" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E7%BB%8F%E9%AA%8C%E8%B4%9D%E5%8F%B6%E6%96%AF%E7%8E%87-moran-%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.4</b> 经验贝叶斯率 Moran 散点图</a></li>
+<li class="chapter" data-level="3.8.5" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E7%A9%BA%E9%97%B4%E7%9B%B8%E5%85%B3%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.5</b> 空间相关图</a></li>
+<li class="chapter" data-level="3.8.6" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E8%B7%9D%E7%A6%BB%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.6</b> 距离散点图</a></li>
+<li class="chapter" data-level="3.8.7" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E5%B1%80%E9%83%A8-moran-%E4%B8%8E-lisa-%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.7</b> 局部 Moran 与 LISA 图</a></li>
+<li class="chapter" data-level="3.8.8" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E5%8E%9F%E5%A7%8B%E6%88%AA%E5%9B%BE%E4%B8%8E%E5%9B%BE%E8%A7%A3%E7%B4%A2%E5%BC%95"><i class="fa fa-check"></i><b>3.8.8</b> 原始截图与图解索引</a></li>
+</ul></li>
+<li class="chapter" data-level="3.9" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.11"><i class="fa fa-check"></i><b>3.9</b> 常见报错与排查</a></li>
+<li class="chapter" data-level="3.10" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.12"><i class="fa fa-check"></i><b>3.10</b> 综合复核与小结</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html"><i class="fa fa-check"></i><b>4</b> 蒙特卡洛模拟（一）检验统计量</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-design"><i class="fa fa-check"></i><b>4.1</b> 目标</a></li>
+<li class="chapter" data-level="4.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-rng"><i class="fa fa-check"></i><b>4.2</b> 生成随机变量</a>
+<ul>
+<li class="chapter" data-level="4.2.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-rng-example"><i class="fa fa-check"></i><b>4.2.1</b> 例子</a></li>
+<li class="chapter" data-level="4.2.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-rng-exercise"><i class="fa fa-check"></i><b>4.2.2</b> 练习</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-matrices"><i class="fa fa-check"></i><b>4.3</b> 基础矩阵运算操作</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-matrix-example"><i class="fa fa-check"></i><b>4.3.1</b> 例子</a></li>
+<li class="chapter" data-level="4.3.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-matrix-exercise"><i class="fa fa-check"></i><b>4.3.2</b> 练习</a></li>
+</ul></li>
+<li class="chapter" data-level="4.4" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-lattice"><i class="fa fa-check"></i><b>4.4</b> 为栅格图创建空间权重</a>
+<ul>
+<li class="chapter" data-level="4.4.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-lattice-example"><i class="fa fa-check"></i><b>4.4.1</b> 例子</a></li>
+<li class="chapter" data-level="4.4.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-lattice-exercise"><i class="fa fa-check"></i><b>4.4.2</b> 练习</a></li>
+</ul></li>
+<li class="chapter" data-level="4.5" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-weights"><i class="fa fa-check"></i><b>4.5</b> 转换空间权重为矩阵</a>
+<ul>
+<li class="chapter" data-level="4.5.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-weights-example"><i class="fa fa-check"></i><b>4.5.1</b> 例子</a></li>
+<li class="chapter" data-level="4.5.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-weights-exercise"><i class="fa fa-check"></i><b>4.5.2</b> 练习</a></li>
+</ul></li>
+<li class="chapter" data-level="4.6" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-simulation"><i class="fa fa-check"></i><b>4.6</b> 模拟实验</a>
+<ul>
+<li class="chapter" data-level="4.6.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-moran"><i class="fa fa-check"></i><b>4.6.1</b> 用矩阵运算获得莫兰指数</a></li>
+<li class="chapter" data-level="4.6.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-moments"><i class="fa fa-check"></i><b>4.6.2</b> 莫兰指数的理论矩</a></li>
+<li class="chapter" data-level="4.6.3" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-inference"><i class="fa fa-check"></i><b>4.6.3</b> 推断</a></li>
+<li class="chapter" data-level="4.6.4" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-plan"><i class="fa fa-check"></i><b>4.6.4</b> 建立实验</a></li>
+<li class="chapter" data-level="4.6.5" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-loop"><i class="fa fa-check"></i><b>4.6.5</b> 模拟循环</a></li>
+<li class="chapter" data-level="4.6.6" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-results"><i class="fa fa-check"></i><b>4.6.6</b> 分析结果</a></li>
+<li class="chapter" data-level="4.6.7" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-sim-exercise"><i class="fa fa-check"></i><b>4.6.7</b> 练习</a></li>
+</ul></li>
+</ul></li>
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">空间计量经济学：GeoDa 与 R 实践</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="monte-carlo-tests" class="section level1 hasAnchor" number="4">
+<h1><span class="header-section-number">4</span> 蒙特卡洛模拟（一）检验统计量<a href="04-monte-carlo-tests.html#monte-carlo-tests" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<div id="ch4-design" class="section level2 hasAnchor" number="4.1">
+<h2><span class="header-section-number">4.1</span> 目标<a href="04-monte-carlo-tests.html#ch4-design" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>本章建立一个简单的蒙特卡洛模拟（Monte Carlo simulation）实验，描述莫兰指数（Moran’s I）在原假设下的分布，并比较名义与实测拒绝概率。为此，先在 R 中生成随机变量、练习基础矩阵运算，再用 spdep 为规则格网创建空间权重并转换成矩阵。所有观测均由程序生成，无需指定数据集。</p>
-<pre><code># 载入格网、空间权重和莫兰指数所需的函数。
-library(spdep)
-knitr::opts_chunk$set(fig.align = "center", out.width = "85%")</code></pre>
+<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="04-monte-carlo-tests.html#cb66-1" tabindex="-1"></a><span class="co"># 载入格网、空间权重和莫兰指数所需的函数。</span></span>
+<span id="cb66-2"><a href="04-monte-carlo-tests.html#cb66-2" tabindex="-1"></a><span class="fu">library</span>(spdep)</span>
+<span id="cb66-3"><a href="04-monte-carlo-tests.html#cb66-3" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">fig.align =</span> <span class="st">&quot;center&quot;</span>, <span class="at">out.width =</span> <span class="st">&quot;85%&quot;</span>)</span></code></pre></div>
 <p>先载入 <code>spdep</code>，再统一设置本章插图的对齐和宽度。这段只准备运行环境，因此没有数值输出。</p>
-<h2 id="ch4-rng">4.2 生成随机变量</h2>
+</div>
+<div id="ch4-rng" class="section level2 hasAnchor" number="4.2">
+<h2><span class="header-section-number">4.2</span> 生成随机变量<a href="04-monte-carlo-tests.html#ch4-rng" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>R 用同一个分布名配合四种前缀。以正态分布为例，<code>dnorm()</code> 求密度，<code>pnorm()</code> 求累积分布概率，<code>qnorm()</code> 求分位数（quantile），<code>rnorm()</code> 生成随机样本。</p>
-<h3 id="ch4-rng-example">4.2.1 例子</h3>
+<div id="ch4-rng-example" class="section level3 hasAnchor" number="4.2.1">
+<h3><span class="header-section-number">4.2.1</span> 例子<a href="04-monte-carlo-tests.html#ch4-rng-example" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>比较 25 个和 100,000 个标准正态观测的样本均值、标准差与总体参数。随后生成 1,000 个均值为 5、标准差为 20 的正态观测，读取第 950 个次序统计量，和理论 95% 分位数比较，再求该观测值的理论累积概率。</p>
-<pre><code># 固定随机种子，使本页的抽样结果可以复现。
-set.seed(401)
-x &lt;- rnorm(25)
-c(mean = mean(x), sd = sd(x))</code></pre>
+<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="04-monte-carlo-tests.html#cb67-1" tabindex="-1"></a><span class="co"># 固定随机种子，使本页的抽样结果可以复现。</span></span>
+<span id="cb67-2"><a href="04-monte-carlo-tests.html#cb67-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">401</span>)</span>
+<span id="cb67-3"><a href="04-monte-carlo-tests.html#cb67-3" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">25</span>)</span>
+<span id="cb67-4"><a href="04-monte-carlo-tests.html#cb67-4" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(x), <span class="at">sd =</span> <span class="fu">sd</span>(x))</span></code></pre></div>
 <pre><code>##      mean        sd 
 ## 0.1439851 0.9924205</code></pre>
-<pre><code>x &lt;- rnorm(100000)
-c(mean = mean(x), sd = sd(x))</code></pre>
+<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="04-monte-carlo-tests.html#cb69-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">100000</span>)</span>
+<span id="cb69-2"><a href="04-monte-carlo-tests.html#cb69-2" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(x), <span class="at">sd =</span> <span class="fu">sd</span>(x))</span></code></pre></div>
 <pre><code>##         mean           sd 
 ## 0.0009866383 0.9990344752</code></pre>
-<pre><code>x &lt;- rnorm(1000, mean = 5, sd = 20)
-z &lt;- sort(x)
-z[950]</code></pre>
+<div class="sourceCode" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb71-1"><a href="04-monte-carlo-tests.html#cb71-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">1000</span>, <span class="at">mean =</span> <span class="dv">5</span>, <span class="at">sd =</span> <span class="dv">20</span>)</span>
+<span id="cb71-2"><a href="04-monte-carlo-tests.html#cb71-2" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">sort</span>(x)</span>
+<span id="cb71-3"><a href="04-monte-carlo-tests.html#cb71-3" tabindex="-1"></a>z[<span class="dv">950</span>]</span></code></pre></div>
 <pre><code>## [1] 40.0565</code></pre>
-<pre><code>qnorm(0.95, mean = 5, sd = 20)</code></pre>
+<div class="sourceCode" id="cb73"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb73-1"><a href="04-monte-carlo-tests.html#cb73-1" tabindex="-1"></a><span class="fu">qnorm</span>(<span class="fl">0.95</span>, <span class="at">mean =</span> <span class="dv">5</span>, <span class="at">sd =</span> <span class="dv">20</span>)</span></code></pre></div>
 <pre><code>## [1] 37.89707</code></pre>
-<pre><code>pnorm(z[950], mean = 5, sd = 20)</code></pre>
+<div class="sourceCode" id="cb75"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb75-1"><a href="04-monte-carlo-tests.html#cb75-1" tabindex="-1"></a><span class="fu">pnorm</span>(z[<span class="dv">950</span>], <span class="at">mean =</span> <span class="dv">5</span>, <span class="at">sd =</span> <span class="dv">20</span>)</span></code></pre></div>
 <pre><code>## [1] 0.960184</code></pre>
 <p>先用 <code>rnorm()</code> 分别抽取 25 个和 100,000 个值，用 <code>mean()</code> 和 <code>sd()</code> 汇总。再按指定均值和标准差抽取 1,000 个值，排序后取第 950 个，由 <code>qnorm()</code> 和 <code>pnorm()</code> 分别核对理论分位数和累积概率。25 个观测的均值约 0.144，100,000 个观测的均值约 0.001，两组标准差都接近 1。第 950 个值是从样本读取的，<code>qnorm()</code> 的结果由理论分布决定，两者的差距来自抽样波动。</p>
-<h3 id="ch4-rng-exercise">4.2.2 练习</h3>
-<p>试用 <code>runif()</code> 和 <code>rpois()</code> 生成均匀分布与泊松分布（Poisson distribution）的随机样本，画直方图或密度图，并比较样本均值、标准差与理论值。以下用 50 个 \(\lambda=2\) 的泊松观测演示。理论均值和方差均为 \(\lambda\)。</p>
-<pre><code># 生成 50 个计数，再分别查看分布摘要和均值、标准差。
-set.seed(403)
-z2 &lt;- rpois(50, lambda = 2)
-summary(z2)</code></pre>
+</div>
+<div id="ch4-rng-exercise" class="section level3 hasAnchor" number="4.2.2">
+<h3><span class="header-section-number">4.2.2</span> 练习<a href="04-monte-carlo-tests.html#ch4-rng-exercise" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>试用 <code>runif()</code> 和 <code>rpois()</code> 生成均匀分布与泊松分布（Poisson distribution）的随机样本，画直方图或密度图，并比较样本均值、标准差与理论值。以下用 50 个 <span class="math inline">\(\lambda=2\)</span> 的泊松观测演示。理论均值和方差均为 <span class="math inline">\(\lambda\)</span>。</p>
+<div class="sourceCode" id="cb77"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb77-1"><a href="04-monte-carlo-tests.html#cb77-1" tabindex="-1"></a><span class="co"># 生成 50 个计数，再分别查看分布摘要和均值、标准差。</span></span>
+<span id="cb77-2"><a href="04-monte-carlo-tests.html#cb77-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">403</span>)</span>
+<span id="cb77-3"><a href="04-monte-carlo-tests.html#cb77-3" tabindex="-1"></a>z2 <span class="ot">&lt;-</span> <span class="fu">rpois</span>(<span class="dv">50</span>, <span class="at">lambda =</span> <span class="dv">2</span>)</span>
+<span id="cb77-4"><a href="04-monte-carlo-tests.html#cb77-4" tabindex="-1"></a><span class="fu">summary</span>(z2)</span></code></pre></div>
 <pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
 ##    0.00    1.00    2.00    1.94    2.00    7.00</code></pre>
-<pre><code>c(mean = mean(z2), sd = sd(z2))</code></pre>
+<div class="sourceCode" id="cb79"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb79-1"><a href="04-monte-carlo-tests.html#cb79-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(z2), <span class="at">sd =</span> <span class="fu">sd</span>(z2))</span></code></pre></div>
 <pre><code>##     mean       sd 
 ## 1.940000 1.420118</code></pre>
-<p><code>summary()</code> 依次给出最小值、第一四分位数、中位数、均值、第三四分位数和最大值。这次样本从 0 到 7，平均为 1.94，标准差约 1.42。理论均值为 2，理论标准差为 \(\sqrt{2}\approx1.41\)，因为标准差是方差的平方根。</p>
-<p><a href="#fig:ch4-poisson-plot">图 4.1</a> 展示各计数值的频数。</p>
-<div class="figure" style="text-align: center">
-<span id="fig:ch4-poisson-plot"></span><img src="figure/figure4_1_poisson.png" alt="泊松样本直方图（50 个观测，λ = 2）" width="85%" />
-<p class="caption">图 4.1　泊松样本直方图（50 个观测，λ = 2）</p>
+<p><code>summary()</code> 依次给出最小值、第一四分位数、中位数、均值、第三四分位数和最大值。这次样本从 0 到 7，平均为 1.94，标准差约 1.42。理论均值为 2，理论标准差为 <span class="math inline">\(\sqrt{2}\approx1.41\)</span>，因为标准差是方差的平方根。</p>
+<p>图 <a href="04-monte-carlo-tests.html#fig:ch4-poisson-plot">4.1</a> 展示各计数值的频数。</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:ch4-poisson-plot"></span>
+<img src="figure/figure4_1_poisson.png" alt="泊松样本直方图（50 个观测，λ = 2）" width="85%" />
+<p class="caption">
+Figure 4.1: 泊松样本直方图（50 个观测，λ = 2）
+</p>
 </div>
 <p>横轴是一次抽样得到的计数，纵轴是该计数出现的次数。所有柱子的频数合计为 50。</p>
-<h2 id="ch4-matrices">4.3 基础矩阵运算操作</h2>
-<p>R 默认按列填充矩阵。<code>matrix()</code> 和带维度参数的 <code>array()</code> 在此生成相同的矩阵。对长度为 5 的向量和 \(5\times5\) 矩阵，<code>*</code> 逐元素相乘，<code>%*%</code> 按矩阵乘法计算，每一行得到一个内积。</p>
-<pre><code># 用相同的 25 个整数构造矩阵，对照两种乘法的结果。
-x &lt;- 1:5
-A &lt;- matrix(1:25, 5, 5)
-B &lt;- array(1:25, dim = c(5, 5))
-stopifnot(identical(A, B))
-A * x</code></pre>
+</div>
+</div>
+<div id="ch4-matrices" class="section level2 hasAnchor" number="4.3">
+<h2><span class="header-section-number">4.3</span> 基础矩阵运算操作<a href="04-monte-carlo-tests.html#ch4-matrices" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>R 默认按列填充矩阵。<code>matrix()</code> 和带维度参数的 <code>array()</code> 在此生成相同的矩阵。对长度为 5 的向量和 <span class="math inline">\(5\times5\)</span> 矩阵，<code>*</code> 逐元素相乘，<code>%*%</code> 按矩阵乘法计算，每一行得到一个内积。</p>
+<div class="sourceCode" id="cb81"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb81-1"><a href="04-monte-carlo-tests.html#cb81-1" tabindex="-1"></a><span class="co"># 用相同的 25 个整数构造矩阵，对照两种乘法的结果。</span></span>
+<span id="cb81-2"><a href="04-monte-carlo-tests.html#cb81-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span></span>
+<span id="cb81-3"><a href="04-monte-carlo-tests.html#cb81-3" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">25</span>, <span class="dv">5</span>, <span class="dv">5</span>)</span>
+<span id="cb81-4"><a href="04-monte-carlo-tests.html#cb81-4" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">25</span>, <span class="at">dim =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>))</span>
+<span id="cb81-5"><a href="04-monte-carlo-tests.html#cb81-5" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(A, B))</span>
+<span id="cb81-6"><a href="04-monte-carlo-tests.html#cb81-6" tabindex="-1"></a>A <span class="sc">*</span> x</span></code></pre></div>
 <pre><code>##      [,1] [,2] [,3] [,4] [,5]
 ## [1,]    1    6   11   16   21
 ## [2,]    4   14   24   34   44
 ## [3,]    9   24   39   54   69
 ## [4,]   16   36   56   76   96
 ## [5,]   25   50   75  100  125</code></pre>
-<pre><code>A %*% x</code></pre>
+<div class="sourceCode" id="cb83"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb83-1"><a href="04-monte-carlo-tests.html#cb83-1" tabindex="-1"></a>A <span class="sc">%*%</span> x</span></code></pre></div>
 <pre><code>##      [,1]
 ## [1,]  215
 ## [2,]  230
 ## [3,]  245
 ## [4,]  260
 ## [5,]  275</code></pre>
-<p>先确认 <code>A</code> 和 <code>B</code> 的元素及维度一致。<code>A * x</code> 在每列把第 \(i\) 行乘以 \(x_i\)，例如第二行第一列是 \(2\times2=4\)，所以仍输出 5 行 5 列。<code>A %*% x</code> 把各行与 <code>x</code> 对应相乘后求和。第一行得到 \(1\times1+6\times2+11\times3+16\times4+21\times5=215\)，每行只输出一个值。</p>
-<h3 id="ch4-matrix-example">4.3.1 例子</h3>
-<p>将 30 个标准正态观测编成 \(10\times3\) 矩阵，对照列优先和行优先（<code>byrow = TRUE</code>）的结果。交叉乘积（cross-product）<code>crossprod(X)</code> 得到 \(X^\top X\)，其对角元素除以行数得到二阶原点矩。若要求样本方差，应先按列中心化，再除以 \(n-1\)。</p>
-<pre><code># 把同一组数按两种顺序填入矩阵，再用按行填充的矩阵做交叉乘积。
-values &lt;- rnorm(30)
-X &lt;- matrix(values, 10, 3)
-head(X)</code></pre>
+<p>先确认 <code>A</code> 和 <code>B</code> 的元素及维度一致。<code>A * x</code> 在每列把第 <span class="math inline">\(i\)</span> 行乘以 <span class="math inline">\(x_i\)</span>，例如第二行第一列是 <span class="math inline">\(2\times2=4\)</span>，所以仍输出 5 行 5 列。<code>A %*% x</code> 把各行与 <code>x</code> 对应相乘后求和。第一行得到 <span class="math inline">\(1\times1+6\times2+11\times3+16\times4+21\times5=215\)</span>，每行只输出一个值。</p>
+<div id="ch4-matrix-example" class="section level3 hasAnchor" number="4.3.1">
+<h3><span class="header-section-number">4.3.1</span> 例子<a href="04-monte-carlo-tests.html#ch4-matrix-example" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>将 30 个标准正态观测编成 <span class="math inline">\(10\times3\)</span> 矩阵，对照列优先和行优先（<code>byrow = TRUE</code>）的结果。交叉乘积（cross-product）<code>crossprod(X)</code> 得到 <span class="math inline">\(X^\top X\)</span>，其对角元素除以行数得到二阶原点矩。若要求样本方差，应先按列中心化，再除以 <span class="math inline">\(n-1\)</span>。</p>
+<div class="sourceCode" id="cb85"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb85-1"><a href="04-monte-carlo-tests.html#cb85-1" tabindex="-1"></a><span class="co"># 把同一组数按两种顺序填入矩阵，再用按行填充的矩阵做交叉乘积。</span></span>
+<span id="cb85-2"><a href="04-monte-carlo-tests.html#cb85-2" tabindex="-1"></a>values <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">30</span>)</span>
+<span id="cb85-3"><a href="04-monte-carlo-tests.html#cb85-3" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(values, <span class="dv">10</span>, <span class="dv">3</span>)</span>
+<span id="cb85-4"><a href="04-monte-carlo-tests.html#cb85-4" tabindex="-1"></a><span class="fu">head</span>(X)</span></code></pre></div>
 <pre><code>##            [,1]       [,2]         [,3]
 ## [1,] -0.3074372  1.8001410 -0.008121692
 ## [2,]  1.0261776 -0.9196056 -1.649026443
@@ -91,8 +411,8 @@ head(X)</code></pre>
 ## [4,]  0.6502553  0.6784318  2.127714626
 ## [5,] -0.5875684  0.3576788 -0.641479489
 ## [6,] -0.2096967  1.2848686 -0.033545737</code></pre>
-<pre><code>X &lt;- matrix(values, 10, 3, byrow = TRUE)
-head(X)</code></pre>
+<div class="sourceCode" id="cb87"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb87-1"><a href="04-monte-carlo-tests.html#cb87-1" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(values, <span class="dv">10</span>, <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb87-2"><a href="04-monte-carlo-tests.html#cb87-2" tabindex="-1"></a><span class="fu">head</span>(X)</span></code></pre></div>
 <pre><code>##            [,1]       [,2]       [,3]
 ## [1,] -0.3074372  1.0261776  0.2406704
 ## [2,]  0.6502553 -0.5875684 -0.2096967
@@ -100,9 +420,9 @@ head(X)</code></pre>
 ## [4,] -1.7891089  1.8001410 -0.9196056
 ## [5,]  0.9301566  0.6784318  0.3576788
 ## [6,]  1.2848686 -0.3856537 -1.0976841</code></pre>
-<pre><code>dim(X)</code></pre>
+<div class="sourceCode" id="cb89"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb89-1"><a href="04-monte-carlo-tests.html#cb89-1" tabindex="-1"></a><span class="fu">dim</span>(X)</span></code></pre></div>
 <pre><code>## [1] 10  3</code></pre>
-<pre><code>t(X)</code></pre>
+<div class="sourceCode" id="cb91"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb91-1"><a href="04-monte-carlo-tests.html#cb91-1" tabindex="-1"></a><span class="fu">t</span>(X)</span></code></pre></div>
 <pre><code>##            [,1]       [,2]       [,3]       [,4]      [,5]       [,6]
 ## [1,] -0.3074372  0.6502553  0.6391793 -1.7891089 0.9301566  1.2848686
 ## [2,]  1.0261776 -0.5875684 -1.4275623  1.8001410 0.6784318 -0.3856537
@@ -111,54 +431,66 @@ head(X)</code></pre>
 ## [1,]  0.655690351 -1.6490264 -0.64147949 -0.1606744
 ## [2,]  0.253216612  0.6151596 -0.03354574 -0.5815582
 ## [3,] -0.008121692  2.1277146 -1.95456566 -1.3993394</code></pre>
-<pre><code>XtX &lt;- crossprod(X)
-XtX</code></pre>
+<div class="sourceCode" id="cb93"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb93-1"><a href="04-monte-carlo-tests.html#cb93-1" tabindex="-1"></a>XtX <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(X)</span>
+<span id="cb93-2"><a href="04-monte-carlo-tests.html#cb93-2" tabindex="-1"></a>XtX</span></code></pre></div>
 <pre><code>##           [,1]      [,2]      [,3]
 ## [1,] 10.229419 -5.428560 -1.588225
 ## [2,] -5.428560  8.067592  1.366242
 ## [3,] -1.588225  1.366242 12.605892</code></pre>
-<pre><code>diag(XtX) / nrow(X)</code></pre>
+<div class="sourceCode" id="cb95"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb95-1"><a href="04-monte-carlo-tests.html#cb95-1" tabindex="-1"></a><span class="fu">diag</span>(XtX) <span class="sc">/</span> <span class="fu">nrow</span>(X)</span></code></pre></div>
 <pre><code>## [1] 1.0229419 0.8067592 1.2605892</code></pre>
-<p>两次 <code>head()</code> 显示同一组数在矩阵中的位置如何变化。<code>dim(X)</code> 给出 10 行、3 列，转置后为 3 行、10 列。<code>crossprod(X)</code> 的第 \(j,k\) 项是第 \(j\) 列与第 \(k\) 列逐项相乘再相加。对角线上约 10.23、8.07、12.61 分别是三列的平方和，各除以 10 得到约 1.02、0.81、1.26。</p>
-<h3 id="ch4-matrix-exercise">4.3.2 练习</h3>
+<p>两次 <code>head()</code> 显示同一组数在矩阵中的位置如何变化。<code>dim(X)</code> 给出 10 行、3 列，转置后为 3 行、10 列。<code>crossprod(X)</code> 的第 <span class="math inline">\(j,k\)</span> 项是第 <span class="math inline">\(j\)</span> 列与第 <span class="math inline">\(k\)</span> 列逐项相乘再相加。对角线上约 10.23、8.07、12.61 分别是三列的平方和，各除以 10 得到约 1.02、0.81、1.26。</p>
+</div>
+<div id="ch4-matrix-exercise" class="section level3 hasAnchor" number="4.3.2">
+<h3><span class="header-section-number">4.3.2</span> 练习<a href="04-monte-carlo-tests.html#ch4-matrix-exercise" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>另生成一个矩阵与向量，分别做逐元素乘法和矩阵乘法。计算矩阵的交叉乘积，提取对角元素并核对其对应的列平方和。</p>
-<h2 id="ch4-lattice">4.4 为栅格图创建空间权重</h2>
+</div>
+</div>
+<div id="ch4-lattice" class="section level2 hasAnchor" number="4.4">
+<h2><span class="header-section-number">4.4</span> 为栅格图创建空间权重<a href="04-monte-carlo-tests.html#ch4-lattice" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p><code>cell2nb()</code> 以行数和列数为参数，默认采用共边邻接（Rook contiguity）。共边或共顶点邻接（Queen contiguity）还纳入对角方向的单元。设置 <code>torus = TRUE</code> 使用环面边界（toroidal boundary），使格网相对的两边相接。</p>
-<h3 id="ch4-lattice-example">4.4.1 例子</h3>
-<p>创建 \(4\times4\) 的 Rook 格网，比较开放边界和环面边界下的邻居数。开放边界下角点有 2 个邻居，其他边界点有 3 个，内点有 4 个。环面边界下每个单元均有 4 个邻居。</p>
-<pre><code># 各建一个开放和环面格网，统计不同邻居数对应的单元数。
-rook4 &lt;- cell2nb(4, 4)
-rook4_torus &lt;- cell2nb(4, 4, torus = TRUE)
-table(card(rook4))</code></pre>
+<div id="ch4-lattice-example" class="section level3 hasAnchor" number="4.4.1">
+<h3><span class="header-section-number">4.4.1</span> 例子<a href="04-monte-carlo-tests.html#ch4-lattice-example" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>创建 <span class="math inline">\(4\times4\)</span> 的 Rook 格网，比较开放边界和环面边界下的邻居数。开放边界下角点有 2 个邻居，其他边界点有 3 个，内点有 4 个。环面边界下每个单元均有 4 个邻居。</p>
+<div class="sourceCode" id="cb97"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb97-1"><a href="04-monte-carlo-tests.html#cb97-1" tabindex="-1"></a><span class="co"># 各建一个开放和环面格网，统计不同邻居数对应的单元数。</span></span>
+<span id="cb97-2"><a href="04-monte-carlo-tests.html#cb97-2" tabindex="-1"></a>rook4 <span class="ot">&lt;-</span> <span class="fu">cell2nb</span>(<span class="dv">4</span>, <span class="dv">4</span>)</span>
+<span id="cb97-3"><a href="04-monte-carlo-tests.html#cb97-3" tabindex="-1"></a>rook4_torus <span class="ot">&lt;-</span> <span class="fu">cell2nb</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="at">torus =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb97-4"><a href="04-monte-carlo-tests.html#cb97-4" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">card</span>(rook4))</span></code></pre></div>
 <pre><code>## 
 ## 2 3 4 
 ## 4 8 4</code></pre>
-<pre><code>table(card(rook4_torus))</code></pre>
+<div class="sourceCode" id="cb99"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb99-1"><a href="04-monte-carlo-tests.html#cb99-1" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">card</span>(rook4_torus))</span></code></pre></div>
 <pre><code>## 
 ##  4 
 ## 16</code></pre>
 <p><code>card()</code> 为每个单元数邻居，<code>table()</code> 汇总各计数出现多少次。输出的第一排是邻居数，第二排是单元数。开放格网有 4 个角点、8 个非角点边界单元、4 个内部单元。环面格网下 16 个单元都落在「4 个邻居」这一档。</p>
-<h3 id="ch4-lattice-exercise">4.4.2 练习</h3>
-<p>创建 \(5\times10\) 格网，比较 Rook 和 Queen 两种邻接规则，也可进一步改变格网尺寸或边界条件。</p>
-<pre><code># 固定 5×10 的格网尺寸，只更换邻接定义。
-rook50 &lt;- cell2nb(5, 10)
-queen50 &lt;- cell2nb(5, 10, type = "queen")
-table(card(rook50))</code></pre>
+</div>
+<div id="ch4-lattice-exercise" class="section level3 hasAnchor" number="4.4.2">
+<h3><span class="header-section-number">4.4.2</span> 练习<a href="04-monte-carlo-tests.html#ch4-lattice-exercise" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>创建 <span class="math inline">\(5\times10\)</span> 格网，比较 Rook 和 Queen 两种邻接规则，也可进一步改变格网尺寸或边界条件。</p>
+<div class="sourceCode" id="cb101"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb101-1"><a href="04-monte-carlo-tests.html#cb101-1" tabindex="-1"></a><span class="co"># 固定 5×10 的格网尺寸，只更换邻接定义。</span></span>
+<span id="cb101-2"><a href="04-monte-carlo-tests.html#cb101-2" tabindex="-1"></a>rook50 <span class="ot">&lt;-</span> <span class="fu">cell2nb</span>(<span class="dv">5</span>, <span class="dv">10</span>)</span>
+<span id="cb101-3"><a href="04-monte-carlo-tests.html#cb101-3" tabindex="-1"></a>queen50 <span class="ot">&lt;-</span> <span class="fu">cell2nb</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="at">type =</span> <span class="st">&quot;queen&quot;</span>)</span>
+<span id="cb101-4"><a href="04-monte-carlo-tests.html#cb101-4" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">card</span>(rook50))</span></code></pre></div>
 <pre><code>## 
 ##  2  3  4 
 ##  4 22 24</code></pre>
-<pre><code>table(card(queen50))</code></pre>
+<div class="sourceCode" id="cb103"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb103-1"><a href="04-monte-carlo-tests.html#cb103-1" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">card</span>(queen50))</span></code></pre></div>
 <pre><code>## 
 ##  3  5  8 
 ##  4 22 24</code></pre>
 <p>两张表的频数都加总为 50。对照相同的一组位置，4 个角点从 2 个邻居增至 3 个，22 个其他边界单元从 3 个增至 5 个，24 个内部单元从 4 个增至 8 个。增加的都是对角线方向的邻居。</p>
-<h2 id="ch4-weights">4.5 转换空间权重为矩阵</h2>
+</div>
+</div>
+<div id="ch4-weights" class="section level2 hasAnchor" number="4.5">
+<h2><span class="header-section-number">4.5</span> 转换空间权重为矩阵<a href="04-monte-carlo-tests.html#ch4-weights" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p><code>nb</code> 对象存储邻接关系。<code>nb2mat()</code> 将邻接关系展开为数值矩阵，使矩阵乘法可直接应用于空间权重。</p>
-<h3 id="ch4-weights-example">4.5.1 例子</h3>
+<div id="ch4-weights-example" class="section level3 hasAnchor" number="4.5.1">
+<h3><span class="header-section-number">4.5.1</span> 例子<a href="04-monte-carlo-tests.html#ch4-weights-example" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>把 4.4.1 节的开放 Rook 格网转换为行标准化（row standardisation）权重矩阵，查看前四行。</p>
-<pre><code># 按行标准化，再打印前四个单元对应的权重。
-W4 &lt;- nb2mat(rook4, style = "W")
-W4[1:4, ]</code></pre>
+<div class="sourceCode" id="cb105"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb105-1"><a href="04-monte-carlo-tests.html#cb105-1" tabindex="-1"></a><span class="co"># 按行标准化，再打印前四个单元对应的权重。</span></span>
+<span id="cb105-2"><a href="04-monte-carlo-tests.html#cb105-2" tabindex="-1"></a>W4 <span class="ot">&lt;-</span> <span class="fu">nb2mat</span>(rook4, <span class="at">style =</span> <span class="st">&quot;W&quot;</span>)</span>
+<span id="cb105-3"><a href="04-monte-carlo-tests.html#cb105-3" tabindex="-1"></a>W4[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, ]</span></code></pre></div>
 <pre><code>##           1:1       2:1       3:1       4:1 1:2       2:2       3:2 4:2 1:3 2:3
 ## 1:1 0.0000000 0.5000000 0.0000000 0.0000000 0.5 0.0000000 0.0000000 0.0   0   0
 ## 2:1 0.3333333 0.0000000 0.3333333 0.0000000 0.0 0.3333333 0.0000000 0.0   0   0
@@ -169,118 +501,223 @@ W4[1:4, ]</code></pre>
 ## 2:1   0   0   0   0   0   0
 ## 3:1   0   0   0   0   0   0
 ## 4:1   0   0   0   0   0   0</code></pre>
-<p>矩阵的行标识当前单元，列标识潜在邻居。以第一行 <code>1:1</code> 为例，<code>2:1</code> 和 <code>1:2</code> 各分到 \(1/2\)，其余位置为零，整行合计为 1。第二行有三个邻居，因此三个非零元素各为 \(1/3\)。如果控制台把表折为两段，第二段是同一批行的剩余列。</p>
-<h3 id="ch4-weights-exercise">4.5.2 练习</h3>
+<p>矩阵的行标识当前单元，列标识潜在邻居。以第一行 <code>1:1</code> 为例，<code>2:1</code> 和 <code>1:2</code> 各分到 <span class="math inline">\(1/2\)</span>，其余位置为零，整行合计为 1。第二行有三个邻居，因此三个非零元素各为 <span class="math inline">\(1/3\)</span>。如果控制台把表折为两段，第二段是同一批行的剩余列。</p>
+</div>
+<div id="ch4-weights-exercise" class="section level3 hasAnchor" number="4.5.2">
+<h3><span class="header-section-number">4.5.2</span> 练习<a href="04-monte-carlo-tests.html#ch4-weights-exercise" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>把 4.4.2 节的 Queen 邻接转换成矩阵，对同一随机向量比较矩阵乘法与 <code>lag.listw()</code> 计算的空间滞后（spatial lag）。两次计算保持单元次序和标准化方式一致。</p>
-<pre><code># 对同一个随机向量计算两遍空间滞后，用断言检查结果。
-W50 &lt;- nb2mat(queen50, style = "W")
-x50 &lt;- rnorm(50)
-wx &lt;- unname(drop(W50 %*% x50))
-wwx &lt;- lag.listw(nb2listw(queen50, style = "W"), x50)
-stopifnot(isTRUE(all.equal(wx, wwx)))
-head(cbind(wx, wwx), 4)</code></pre>
+<div class="sourceCode" id="cb107"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb107-1"><a href="04-monte-carlo-tests.html#cb107-1" tabindex="-1"></a><span class="co"># 对同一个随机向量计算两遍空间滞后，用断言检查结果。</span></span>
+<span id="cb107-2"><a href="04-monte-carlo-tests.html#cb107-2" tabindex="-1"></a>W50 <span class="ot">&lt;-</span> <span class="fu">nb2mat</span>(queen50, <span class="at">style =</span> <span class="st">&quot;W&quot;</span>)</span>
+<span id="cb107-3"><a href="04-monte-carlo-tests.html#cb107-3" tabindex="-1"></a>x50 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">50</span>)</span>
+<span id="cb107-4"><a href="04-monte-carlo-tests.html#cb107-4" tabindex="-1"></a>wx <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">drop</span>(W50 <span class="sc">%*%</span> x50))</span>
+<span id="cb107-5"><a href="04-monte-carlo-tests.html#cb107-5" tabindex="-1"></a>wwx <span class="ot">&lt;-</span> <span class="fu">lag.listw</span>(<span class="fu">nb2listw</span>(queen50, <span class="at">style =</span> <span class="st">&quot;W&quot;</span>), x50)</span>
+<span id="cb107-6"><a href="04-monte-carlo-tests.html#cb107-6" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(wx, wwx)))</span>
+<span id="cb107-7"><a href="04-monte-carlo-tests.html#cb107-7" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">cbind</span>(wx, wwx), <span class="dv">4</span>)</span></code></pre></div>
 <pre><code>##                wx          wwx
 ## [1,] -0.066822594 -0.066822594
 ## [2,]  0.408148107  0.408148107
 ## [3,] -0.051396044 -0.051396044
 ## [4,] -0.008838097 -0.008838097</code></pre>
-<p><code>W50 %*% x50</code> 对每行计算 \((Wx)_i=\sum_j w_{ij}x_j\)，也就是把邻居取值乘以各自权重再求和。<code>lag.listw()</code> 直接查邻接权重表，算的是同一个和。两列前四行逐一相同，例如第一行都约为 −0.0668。<code>stopifnot()</code> 在 50 项全部吻合时静默通过。</p>
-<h2 id="ch4-simulation">4.6 模拟实验</h2>
-<p>在原假设成立时，给定显著性水平下的拒绝概率是第一类错误率（Type I error rate）。本节固定 \(4\times4\) 的开放 Rook 格网，每次生成 16 个相互独立的标准正态观测，从而使空间无相关的原假设成立。</p>
-<h3 id="ch4-moran">4.6.1 用矩阵运算获得莫兰指数</h3>
-<p>令 \(z=y-\bar y\)，\(S_0=\sum_{i,j}w_{ij}\)。莫兰指数为 \(I=(n/S_0)(z^\top Wz)/(z^\top z)\)。本例每行权重和为 1 且无孤立单元，因此 \(S_0=n\)。</p>
-<pre><code># 先中心化，再分别求加权交叉乘积和离差平方和。
-set.seed(402)
-w4 &lt;- nb2listw(rook4, style = "W")
-y &lt;- rnorm(16)
-z &lt;- y - mean(y)
-I &lt;- drop(crossprod(z, lag.listw(w4, z)) / crossprod(z))
-I</code></pre>
+<p><code>W50 %*% x50</code> 对每行计算 <span class="math inline">\((Wx)_i=\sum_j w_{ij}x_j\)</span>，也就是把邻居取值乘以各自权重再求和。<code>lag.listw()</code> 直接查邻接权重表，算的是同一个和。两列前四行逐一相同，例如第一行都约为 −0.0668。<code>stopifnot()</code> 在 50 项全部吻合时静默通过。</p>
+</div>
+</div>
+<div id="ch4-simulation" class="section level2 hasAnchor" number="4.6">
+<h2><span class="header-section-number">4.6</span> 模拟实验<a href="04-monte-carlo-tests.html#ch4-simulation" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>在原假设成立时，给定显著性水平下的拒绝概率是第一类错误率（Type I error rate）。本节固定 <span class="math inline">\(4\times4\)</span> 的开放 Rook 格网，每次生成 16 个相互独立的标准正态观测，从而使空间无相关的原假设成立。</p>
+<div id="ch4-moran" class="section level3 hasAnchor" number="4.6.1">
+<h3><span class="header-section-number">4.6.1</span> 用矩阵运算获得莫兰指数<a href="04-monte-carlo-tests.html#ch4-moran" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>令 <span class="math inline">\(z=y-\bar y\)</span>，<span class="math inline">\(S_0=\sum_{i,j}w_{ij}\)</span>。莫兰指数为 <span class="math inline">\(I=(n/S_0)(z^\top Wz)/(z^\top z)\)</span>。本例每行权重和为 1 且无孤立单元，因此 <span class="math inline">\(S_0=n\)</span>。</p>
+<div class="sourceCode" id="cb109"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb109-1"><a href="04-monte-carlo-tests.html#cb109-1" tabindex="-1"></a><span class="co"># 先中心化，再分别求加权交叉乘积和离差平方和。</span></span>
+<span id="cb109-2"><a href="04-monte-carlo-tests.html#cb109-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">402</span>)</span>
+<span id="cb109-3"><a href="04-monte-carlo-tests.html#cb109-3" tabindex="-1"></a>w4 <span class="ot">&lt;-</span> <span class="fu">nb2listw</span>(rook4, <span class="at">style =</span> <span class="st">&quot;W&quot;</span>)</span>
+<span id="cb109-4"><a href="04-monte-carlo-tests.html#cb109-4" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">16</span>)</span>
+<span id="cb109-5"><a href="04-monte-carlo-tests.html#cb109-5" tabindex="-1"></a>z <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">mean</span>(y)</span>
+<span id="cb109-6"><a href="04-monte-carlo-tests.html#cb109-6" tabindex="-1"></a>I <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">crossprod</span>(z, <span class="fu">lag.listw</span>(w4, z)) <span class="sc">/</span> <span class="fu">crossprod</span>(z))</span>
+<span id="cb109-7"><a href="04-monte-carlo-tests.html#cb109-7" tabindex="-1"></a>I</span></code></pre></div>
 <pre><code>## [1] 0.07877503</code></pre>
-<p>先从每个观测减去全体均值，得到 <code>z</code>。<code>lag.listw(w4, z)</code> 用邻居的离差算出 <code>Wz</code>。分子把每个单元的离差乘以该单元的邻居加权离差后加总，分母把离差逐个平方后加总。本例 \(n/S_0=1\)，直接相除，得到约 0.0788。</p>
-<h3 id="ch4-moments">4.6.2 莫兰指数的理论矩</h3>
-<p>在独立正态原假设下，理论矩由格网与权重决定，只需在重复循环前计算一次。令 \(S_1=\tfrac12\sum_{i,j}(w_{ij}+w_{ji})^2\)，\(S_2=\sum_i(\sum_j w_{ij}+\sum_j w_{ji})^2\)，则</p>
-<p>\[
+<p>先从每个观测减去全体均值，得到 <code>z</code>。<code>lag.listw(w4, z)</code> 用邻居的离差算出 <code>Wz</code>。分子把每个单元的离差乘以该单元的邻居加权离差后加总，分母把离差逐个平方后加总。本例 <span class="math inline">\(n/S_0=1\)</span>，直接相除，得到约 0.0788。</p>
+</div>
+<div id="ch4-moments" class="section level3 hasAnchor" number="4.6.2">
+<h3><span class="header-section-number">4.6.2</span> 莫兰指数的理论矩<a href="04-monte-carlo-tests.html#ch4-moments" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>在独立正态原假设下，理论矩由格网与权重决定，只需在重复循环前计算一次。令 <span class="math inline">\(S_1=\tfrac12\sum_{i,j}(w_{ij}+w_{ji})^2\)</span>，<span class="math inline">\(S_2=\sum_i(\sum_j w_{ij}+\sum_j w_{ji})^2\)</span>，则</p>
+<p><span class="math display">\[
 E_0[I]=-\frac{1}{n-1},\qquad
 E_0[I^2]=\frac{n^2S_1-nS_2+3S_0^2}{(n-1)(n+1)S_0^2},\qquad
 \operatorname{Var}_0(I)=E_0[I^2]-E_0[I]^2.
-\]</p>
-<p>先把矩阵所有权重加总得到 \(S_0\)。再对每对单元，把从 \(i\) 到 \(j\) 的权重和反向权重相加后平方，全部求和再除以 2，得到 \(S_1\)。计算 \(S_2\) 时，对每个单元先加上它的行和与列和，再平方并对全部单元求和。在这里 \(n=S_0=16\)，直接代入第一式得到 \(-1/15\)。第二式代入三个权重常数求 \(E_0[I^2]\)，再减去均值的平方得到方差。</p>
-<pre><code># 由固定权重提取常数，计算理论均值、方差和标准差。
-weights &lt;- spweights.constants(w4)
-n &lt;- weights$n
-expected &lt;- -1 / (n - 1)
-second_moment &lt;- (n^2 * weights$S1 - n * weights$S2 + 3 * weights$S0^2) /
-  ((n - 1) * (n + 1) * weights$S0^2)
-variance &lt;- second_moment - expected^2
-c(mean = expected, variance = variance, sd = sqrt(variance))</code></pre>
+\]</span></p>
+<p>先把矩阵所有权重加总得到 <span class="math inline">\(S_0\)</span>。再对每对单元，把从 <span class="math inline">\(i\)</span> 到 <span class="math inline">\(j\)</span> 的权重和反向权重相加后平方，全部求和再除以 2，得到 <span class="math inline">\(S_1\)</span>。计算 <span class="math inline">\(S_2\)</span> 时，对每个单元先加上它的行和与列和，再平方并对全部单元求和。在这里 <span class="math inline">\(n=S_0=16\)</span>，直接代入第一式得到 <span class="math inline">\(-1/15\)</span>。第二式代入三个权重常数求 <span class="math inline">\(E_0[I^2]\)</span>，再减去均值的平方得到方差。</p>
+<div class="sourceCode" id="cb111"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb111-1"><a href="04-monte-carlo-tests.html#cb111-1" tabindex="-1"></a><span class="co"># 由固定权重提取常数，计算理论均值、方差和标准差。</span></span>
+<span id="cb111-2"><a href="04-monte-carlo-tests.html#cb111-2" tabindex="-1"></a>weights <span class="ot">&lt;-</span> <span class="fu">spweights.constants</span>(w4)</span>
+<span id="cb111-3"><a href="04-monte-carlo-tests.html#cb111-3" tabindex="-1"></a>n <span class="ot">&lt;-</span> weights<span class="sc">$</span>n</span>
+<span id="cb111-4"><a href="04-monte-carlo-tests.html#cb111-4" tabindex="-1"></a>expected <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">1</span> <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb111-5"><a href="04-monte-carlo-tests.html#cb111-5" tabindex="-1"></a>second_moment <span class="ot">&lt;-</span> (n<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> weights<span class="sc">$</span>S1 <span class="sc">-</span> n <span class="sc">*</span> weights<span class="sc">$</span>S2 <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> weights<span class="sc">$</span>S0<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span></span>
+<span id="cb111-6"><a href="04-monte-carlo-tests.html#cb111-6" tabindex="-1"></a>  ((n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> (n <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">*</span> weights<span class="sc">$</span>S0<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb111-7"><a href="04-monte-carlo-tests.html#cb111-7" tabindex="-1"></a>variance <span class="ot">&lt;-</span> second_moment <span class="sc">-</span> expected<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb111-8"><a href="04-monte-carlo-tests.html#cb111-8" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean =</span> expected, <span class="at">variance =</span> variance, <span class="at">sd =</span> <span class="fu">sqrt</span>(variance))</span></code></pre></div>
 <pre><code>##        mean    variance          sd 
 ## -0.06666667  0.03483932  0.18665295</code></pre>
 <p>输出依次为理论均值约 −0.0667、方差约 0.03484 和标准差约 0.1867。均值略小于零，因此后面的标准化要减去这个负数。标准差是方差的平方根，表示同一格网下反复生成独立正态样本时，原始莫兰指数的理论波动量级。</p>
-<h3 id="ch4-inference">4.6.3 推断</h3>
-<p>用正态近似（normal approximation）将 \(Z=(I-E_0[I])/\sqrt{\operatorname{Var}_0(I)}\) 与标准正态分布比较。双侧概率为 \(2\Phi(-|Z|)\)。用同一组观测与权重检查手算结果。</p>
-<pre><code># 把原始莫兰指数标准化，算双侧概率，再对照包函数。
-Z &lt;- (I - expected) / sqrt(variance)
-p &lt;- 2 * pnorm(-abs(Z))
-check &lt;- moran.test(y, w4, randomisation = FALSE, alternative = "two.sided")
-stopifnot(isTRUE(all.equal(I, unname(check$estimate[1]))),
-          isTRUE(all.equal(p, check$p.value)))
-c(Z = Z, p = p)</code></pre>
+</div>
+<div id="ch4-inference" class="section level3 hasAnchor" number="4.6.3">
+<h3><span class="header-section-number">4.6.3</span> 推断<a href="04-monte-carlo-tests.html#ch4-inference" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>用正态近似（normal approximation）将 <span class="math inline">\(Z=(I-E_0[I])/\sqrt{\operatorname{Var}_0(I)}\)</span> 与标准正态分布比较。双侧概率为 <span class="math inline">\(2\Phi(-|Z|)\)</span>。用同一组观测与权重检查手算结果。</p>
+<div class="sourceCode" id="cb113"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb113-1"><a href="04-monte-carlo-tests.html#cb113-1" tabindex="-1"></a><span class="co"># 把原始莫兰指数标准化，算双侧概率，再对照包函数。</span></span>
+<span id="cb113-2"><a href="04-monte-carlo-tests.html#cb113-2" tabindex="-1"></a>Z <span class="ot">&lt;-</span> (I <span class="sc">-</span> expected) <span class="sc">/</span> <span class="fu">sqrt</span>(variance)</span>
+<span id="cb113-3"><a href="04-monte-carlo-tests.html#cb113-3" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(Z))</span>
+<span id="cb113-4"><a href="04-monte-carlo-tests.html#cb113-4" tabindex="-1"></a>check <span class="ot">&lt;-</span> <span class="fu">moran.test</span>(y, w4, <span class="at">randomisation =</span> <span class="cn">FALSE</span>, <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)</span>
+<span id="cb113-5"><a href="04-monte-carlo-tests.html#cb113-5" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(I, <span class="fu">unname</span>(check<span class="sc">$</span>estimate[<span class="dv">1</span>]))),</span>
+<span id="cb113-6"><a href="04-monte-carlo-tests.html#cb113-6" tabindex="-1"></a>          <span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(p, check<span class="sc">$</span>p.value)))</span>
+<span id="cb113-7"><a href="04-monte-carlo-tests.html#cb113-7" tabindex="-1"></a><span class="fu">c</span>(<span class="at">Z =</span> Z, <span class="at">p =</span> p)</span></code></pre></div>
 <pre><code>##         Z         p 
 ## 0.7792092 0.4358565</code></pre>
-<p>先用 \(I-E_0[I]\) 计算观测指数偏离理论均值的距离，再除以理论标准差。输出的 \(Z\approx0.779\) 表示高出约 0.78 个标准差。<code>pnorm(-abs(Z))</code> 求左尾概率，乘 2 合并对称的右尾，得到 \(p\approx0.436\)。在 5% 水平下，这一次没有达到拒绝条件。</p>
-<h3 id="ch4-plan">4.6.4 建立实验</h3>
-<ol><li>设定重复次数、样本量和显著性水平。</li><li>创建格网邻接，转换为空间权重列表，计算莫兰指数的理论矩。</li><li>初始化统计量和拒绝记录。每次生成一组标准正态观测，计算莫兰指数和双侧概率，保存统计量及拒绝结果。</li><li>汇总模拟均值、标准差和拒绝频率。可进一步用正态 Q–Q 图（quantile–quantile plot）和密度图观察参考分布。</li></ol>
-<h3 id="ch4-loop">4.6.5 模拟循环</h3>
-<p>重复 1,000 次。若双侧 \(p&lt;0.05\)，将该次记录为拒绝。</p>
-<pre><code># 先预留两个结果向量，每轮只更新当前位置。
-set.seed(420)
-r &lt;- 1000
-crit &lt;- 0.05
-morans &lt;- numeric(r)
-reject &lt;- logical(r)
-for (i in seq_len(r)) {
-  y &lt;- rnorm(n)
-  z &lt;- y - mean(y)
-  morans[i] &lt;- drop(crossprod(z, lag.listw(w4, z)) / crossprod(z))
-  Z &lt;- (morans[i] - expected) / sqrt(variance)
-  p &lt;- 2 * pnorm(-abs(Z))
-  reject[i] &lt;- p &lt; crit
-}</code></pre>
-<p>每一轮重新抽取 16 个观测，按 4.6.1 的步骤计算一次 \(I\)，按 4.6.3 的步骤计算一次双侧概率。<code>morans[i]</code> 保存该轮的指数，<code>reject[i]</code> 保存比较 <code>p &lt; crit</code> 的真假。循环只写入向量，没有即时打印。下一小节汇总全部 1,000 次结果。</p>
-<h3 id="ch4-results">4.6.6 分析结果</h3>
-<p>将模拟均值和标准差与 4.6.2 节的理论结果比较。用拒绝次数除以重复次数得到拒绝频率。如果真实拒绝概率等于名义水平 \(\alpha\)，蒙特卡洛标准误（Monte Carlo standard error）为 \(\sqrt{\alpha(1-\alpha)/r}\)。可用 \(\alpha\) 上下两个标准误作为比较尺度。译本列出的模拟结果来自另一组随机数，本页报告修正程序后按所示种子得到的结果。</p>
-<pre><code># 用同一批重复结果汇总指数分布、拒绝频率和模拟误差。
-summary(morans)</code></pre>
+<p>先用 <span class="math inline">\(I-E_0[I]\)</span> 计算观测指数偏离理论均值的距离，再除以理论标准差。输出的 <span class="math inline">\(Z\approx0.779\)</span> 表示高出约 0.78 个标准差。<code>pnorm(-abs(Z))</code> 求左尾概率，乘 2 合并对称的右尾，得到 <span class="math inline">\(p\approx0.436\)</span>。在 5% 水平下，这一次没有达到拒绝条件。</p>
+</div>
+<div id="ch4-plan" class="section level3 hasAnchor" number="4.6.4">
+<h3><span class="header-section-number">4.6.4</span> 建立实验<a href="04-monte-carlo-tests.html#ch4-plan" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<ol style="list-style-type: decimal">
+<li>设定重复次数、样本量和显著性水平。</li>
+<li>创建格网邻接，转换为空间权重列表，计算莫兰指数的理论矩。</li>
+<li>初始化统计量和拒绝记录。每次生成一组标准正态观测，计算莫兰指数和双侧概率，保存统计量及拒绝结果。</li>
+<li>汇总模拟均值、标准差和拒绝频率。可进一步用正态 Q–Q 图（quantile–quantile plot）和密度图观察参考分布。</li>
+</ol>
+</div>
+<div id="ch4-loop" class="section level3 hasAnchor" number="4.6.5">
+<h3><span class="header-section-number">4.6.5</span> 模拟循环<a href="04-monte-carlo-tests.html#ch4-loop" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>重复 1,000 次。若双侧 <span class="math inline">\(p&lt;0.05\)</span>，将该次记录为拒绝。</p>
+<div class="sourceCode" id="cb115"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb115-1"><a href="04-monte-carlo-tests.html#cb115-1" tabindex="-1"></a><span class="co"># 先预留两个结果向量，每轮只更新当前位置。</span></span>
+<span id="cb115-2"><a href="04-monte-carlo-tests.html#cb115-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">420</span>)</span>
+<span id="cb115-3"><a href="04-monte-carlo-tests.html#cb115-3" tabindex="-1"></a>r <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
+<span id="cb115-4"><a href="04-monte-carlo-tests.html#cb115-4" tabindex="-1"></a>crit <span class="ot">&lt;-</span> <span class="fl">0.05</span></span>
+<span id="cb115-5"><a href="04-monte-carlo-tests.html#cb115-5" tabindex="-1"></a>morans <span class="ot">&lt;-</span> <span class="fu">numeric</span>(r)</span>
+<span id="cb115-6"><a href="04-monte-carlo-tests.html#cb115-6" tabindex="-1"></a>reject <span class="ot">&lt;-</span> <span class="fu">logical</span>(r)</span>
+<span id="cb115-7"><a href="04-monte-carlo-tests.html#cb115-7" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(r)) {</span>
+<span id="cb115-8"><a href="04-monte-carlo-tests.html#cb115-8" tabindex="-1"></a>  y <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb115-9"><a href="04-monte-carlo-tests.html#cb115-9" tabindex="-1"></a>  z <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">mean</span>(y)</span>
+<span id="cb115-10"><a href="04-monte-carlo-tests.html#cb115-10" tabindex="-1"></a>  morans[i] <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">crossprod</span>(z, <span class="fu">lag.listw</span>(w4, z)) <span class="sc">/</span> <span class="fu">crossprod</span>(z))</span>
+<span id="cb115-11"><a href="04-monte-carlo-tests.html#cb115-11" tabindex="-1"></a>  Z <span class="ot">&lt;-</span> (morans[i] <span class="sc">-</span> expected) <span class="sc">/</span> <span class="fu">sqrt</span>(variance)</span>
+<span id="cb115-12"><a href="04-monte-carlo-tests.html#cb115-12" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(Z))</span>
+<span id="cb115-13"><a href="04-monte-carlo-tests.html#cb115-13" tabindex="-1"></a>  reject[i] <span class="ot">&lt;-</span> p <span class="sc">&lt;</span> crit</span>
+<span id="cb115-14"><a href="04-monte-carlo-tests.html#cb115-14" tabindex="-1"></a>}</span></code></pre></div>
+<p>每一轮重新抽取 16 个观测，按 4.6.1 的步骤计算一次 <span class="math inline">\(I\)</span>，按 4.6.3 的步骤计算一次双侧概率。<code>morans[i]</code> 保存该轮的指数，<code>reject[i]</code> 保存比较 <code>p &lt; crit</code> 的真假。循环只写入向量，没有即时打印。下一小节汇总全部 1,000 次结果。</p>
+</div>
+<div id="ch4-results" class="section level3 hasAnchor" number="4.6.6">
+<h3><span class="header-section-number">4.6.6</span> 分析结果<a href="04-monte-carlo-tests.html#ch4-results" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>将模拟均值和标准差与 4.6.2 节的理论结果比较。用拒绝次数除以重复次数得到拒绝频率。如果真实拒绝概率等于名义水平 <span class="math inline">\(\alpha\)</span>，蒙特卡洛标准误（Monte Carlo standard error）为 <span class="math inline">\(\sqrt{\alpha(1-\alpha)/r}\)</span>。可用 <span class="math inline">\(\alpha\)</span> 上下两个标准误作为比较尺度。译本列出的模拟结果来自另一组随机数，本页报告修正程序后按所示种子得到的结果。</p>
+<div class="sourceCode" id="cb116"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb116-1"><a href="04-monte-carlo-tests.html#cb116-1" tabindex="-1"></a><span class="co"># 用同一批重复结果汇总指数分布、拒绝频率和模拟误差。</span></span>
+<span id="cb116-2"><a href="04-monte-carlo-tests.html#cb116-2" tabindex="-1"></a><span class="fu">summary</span>(morans)</span></code></pre></div>
 <pre><code>##     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
 ## -0.69642 -0.17940 -0.05333 -0.05958  0.06493  0.40547</code></pre>
-<pre><code>round(rbind(simulated = c(mean(morans), sd(morans)),
-            theoretical = c(expected, sqrt(variance))), 4)</code></pre>
+<div class="sourceCode" id="cb118"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb118-1"><a href="04-monte-carlo-tests.html#cb118-1" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">simulated =</span> <span class="fu">c</span>(<span class="fu">mean</span>(morans), <span class="fu">sd</span>(morans)),</span>
+<span id="cb118-2"><a href="04-monte-carlo-tests.html#cb118-2" tabindex="-1"></a>            <span class="at">theoretical =</span> <span class="fu">c</span>(expected, <span class="fu">sqrt</span>(variance))), <span class="dv">4</span>)</span></code></pre></div>
 <pre><code>##                [,1]   [,2]
 ## simulated   -0.0596 0.1861
 ## theoretical -0.0667 0.1867</code></pre>
-<pre><code>c(rejected = sum(reject), rate = mean(reject))</code></pre>
+<div class="sourceCode" id="cb120"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb120-1"><a href="04-monte-carlo-tests.html#cb120-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">rejected =</span> <span class="fu">sum</span>(reject), <span class="at">rate =</span> <span class="fu">mean</span>(reject))</span></code></pre></div>
 <pre><code>## rejected     rate 
 ##   54.000    0.054</code></pre>
-<pre><code>mcse &lt;- sqrt(crit * (1 - crit) / r)
-round(c(mcse = mcse, lower = crit - 2 * mcse, upper = crit + 2 * mcse), 4)</code></pre>
+<div class="sourceCode" id="cb122"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb122-1"><a href="04-monte-carlo-tests.html#cb122-1" tabindex="-1"></a>mcse <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(crit <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> crit) <span class="sc">/</span> r)</span>
+<span id="cb122-2"><a href="04-monte-carlo-tests.html#cb122-2" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">mcse =</span> mcse, <span class="at">lower =</span> crit <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> mcse, <span class="at">upper =</span> crit <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> mcse), <span class="dv">4</span>)</span></code></pre></div>
 <pre><code>##   mcse  lower  upper 
 ## 0.0069 0.0362 0.0638</code></pre>
-<p>1,000 个模拟指数的均值为 −0.0596，标准差为 0.1861，对应的理论值为 −0.0667 和 0.1867。逻辑值 <code>TRUE</code> 在求和时计为 1，因此 <code>sum(reject)</code> 是 54，<code>mean(reject)</code> 是 \(54/1000=5.4\%\)。按名义水平计算，标准误约为 0.69 个百分点，5% 上下各两个标准误约为 3.62% 到 6.38%，本次 5.4% 落在这个范围内。</p>
-<h3 id="ch4-sim-exercise">4.6.7 练习</h3>
-<p>将模拟步骤编成可调整格网行列数、重复次数和显著性水平的函数。材料在此改用随机化假设（randomisation assumption）下的 <code>moran.test()</code>，以 \(5\times5\) 的 Rook 格网重复 1,000 次。函数保存原始莫兰指数，并将双侧概率与给定显著性水平比较。可进一步改用 Queen 邻接、环面边界或其他抽样分布。</p>
-<pre><code># 载入材料末尾的模拟函数并设置随机种子。
-source(here::here("code", "chapter4-simulation.R"))
-set.seed(421)
-resu &lt;- sim.moran.rand(5, 5, 1000)
-c(rejected = resu$rejected, rate = resu$rej)</code></pre>
+<p>1,000 个模拟指数的均值为 −0.0596，标准差为 0.1861，对应的理论值为 −0.0667 和 0.1867。逻辑值 <code>TRUE</code> 在求和时计为 1，因此 <code>sum(reject)</code> 是 54，<code>mean(reject)</code> 是 <span class="math inline">\(54/1000=5.4\%\)</span>。按名义水平计算，标准误约为 0.69 个百分点，5% 上下各两个标准误约为 3.62% 到 6.38%，本次 5.4% 落在这个范围内。</p>
+</div>
+<div id="ch4-sim-exercise" class="section level3 hasAnchor" number="4.6.7">
+<h3><span class="header-section-number">4.6.7</span> 练习<a href="04-monte-carlo-tests.html#ch4-sim-exercise" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>将模拟步骤编成可调整格网行列数、重复次数和显著性水平的函数。材料在此改用随机化假设（randomisation assumption）下的 <code>moran.test()</code>，以 <span class="math inline">\(5\times5\)</span> 的 Rook 格网重复 1,000 次。函数保存原始莫兰指数，并将双侧概率与给定显著性水平比较。可进一步改用 Queen 邻接、环面边界或其他抽样分布。</p>
+<div class="sourceCode" id="cb124"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb124-1"><a href="04-monte-carlo-tests.html#cb124-1" tabindex="-1"></a><span class="co"># 载入材料末尾的模拟函数并设置随机种子。</span></span>
+<span id="cb124-2"><a href="04-monte-carlo-tests.html#cb124-2" tabindex="-1"></a><span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">&quot;code&quot;</span>, <span class="st">&quot;chapter4-simulation.R&quot;</span>))</span>
+<span id="cb124-3"><a href="04-monte-carlo-tests.html#cb124-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">421</span>)</span>
+<span id="cb124-4"><a href="04-monte-carlo-tests.html#cb124-4" tabindex="-1"></a>resu <span class="ot">&lt;-</span> <span class="fu">sim.moran.rand</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">1000</span>)</span>
+<span id="cb124-5"><a href="04-monte-carlo-tests.html#cb124-5" tabindex="-1"></a><span class="fu">c</span>(<span class="at">rejected =</span> resu<span class="sc">$</span>rejected, <span class="at">rate =</span> resu<span class="sc">$</span>rej)</span></code></pre></div>
 <pre><code>## rejected     rate 
 ##   41.000    0.041</code></pre>
 <p>函数先为 25 个单元建立一次权重，每轮再抽取 25 个独立正态观测。<code>moran.test()</code> 返回原始指数和双侧概率，函数分别保存指数与拒绝记录。输出显示 1,000 次中拒绝 41 次，即 4.1%。这次的格网大小和推断方法都与 4.6.5 不同，两个拒绝率的差值不能单独归因于其中一项。</p>
-<p><a href="#fig:ch4-randomisation-plot">图 4.2</a> 展示练习中原始莫兰指数的零假设密度。</p>
-<div class="figure" style="text-align: center">
-<span id="fig:ch4-randomisation-plot"></span><img src="figure/figure4_2_moran_null.png" alt="零假设下的莫兰指数（5×5 Rook 格网，1,000 次重复）" width="85%" />
-<p class="caption">图 4.2　零假设下的莫兰指数（5×5 Rook 格网，1,000 次重复）</p>
+<p>图 <a href="04-monte-carlo-tests.html#fig:ch4-randomisation-plot">4.2</a> 展示练习中原始莫兰指数的零假设密度。</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:ch4-randomisation-plot"></span>
+<img src="figure/figure4_2_moran_null.png" alt="零假设下的莫兰指数（5×5 Rook 格网，1,000 次重复）" width="85%" />
+<p class="caption">
+Figure 4.2: 零假设下的莫兰指数（5×5 Rook 格网，1,000 次重复）
+</p>
 </div>
 <p>密度曲线将 1,000 个原始莫兰指数平滑汇总。横轴仍为莫兰指数，纵轴为密度，某段区间的曲线下面积近似表示指数落入该区间的比例。</p>
-<p>本章章节与案例顺序据材料 <code>spatial.tex</code> 第四章和 <code>code/chapter4.Rmd</code>。运行代码修正了原稿的循环赋值、负标准化统计量的双侧概率、随机化练习的拒绝判定及绘图输入。</p><p><a href="figure/figure4_1_poisson.pdf">下载图 4.1（PDF）</a> · <a href="figure/figure4_2_moran_null.pdf">下载图 4.2（PDF）</a></p></article><nav class="book-pager" aria-label="前后章"><a href="03-spatial-autocorrelation.html">← 空间自相关分析</a></nav></main></div></body></html>
+<p>本章章节与案例顺序据材料 <code>spatial.tex</code> 第四章和 <code>code/chapter4.Rmd</code>。运行代码修正了原稿的循环赋值、负标准化统计量的双侧概率、随机化练习的拒绝判定及绘图输入。</p>
+
+</div>
+</div>
+</div>
+
+
+
+
+
+
+
+
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="03-spatial-autocorrelation.html" class="navigation navigation-prev navigation-unique" aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": null,
+  "fontsettings": {
+    "theme": "white",
+    "family": "serif",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section",
+    "scroll_highlight": true
+  }
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>

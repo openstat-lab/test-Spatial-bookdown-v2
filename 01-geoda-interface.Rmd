@@ -2,7 +2,7 @@
 
 > **课程定位**：第一章是 GeoDa 界面认识和基本操作，不依赖 Columbus 或其他空间数据，也不运行空间回归。
 
-**学习目标**：能区分菜单与工具栏；识别八个主要功能组；知道数据、权重、地图和统计分析的先后关系。
+**学习目标**：能区分菜单与工具栏；识别主要功能组；知道数据、权重、地图和统计分析的先后关系。
 
 **软件版本说明**：本章图片和名称以提供的 GeoDa 1.22.1 资料为准。
 
@@ -29,11 +29,15 @@
 | Table | 属性表与变量管理 |
 | Map | 专题地图与分类 |
 | Explore | EDA 统计图形 |
-| Clusters | 聚类分析入口 |
-| Space | 空间关联分析 |
+| Clusters | 局部莫兰指数（Local Moran’s I）、局部空间聚类与异常值的识别[^geoda-local] |
+| Space | 全局莫兰指数、莫兰散点图与置换推断[^geoda-global] |
 | Time | 时空分析 |
-| Regression | OLS 与空间回归 |
+| Regression | 普通最小二乘（OLS）、空间滞后模型（spatial lag model）与空间误差模型（spatial error model）[^geoda-regression] |
 | Options / Help | 设置与帮助 |
+
+[^geoda-regression]: GeoDa 官方工作簿，[Spatial Regression](https://geodacenter.github.io/workbook/9a_spatial1/lab9a.html)。
+[^geoda-local]: GeoDa 官方工作簿，[Local Spatial Autocorrelation](https://geodacenter.github.io/workbook/6a_local_auto/lab6a.html)。
+[^geoda-global]: GeoDa 官方工作簿，[Global Spatial Autocorrelation](https://geodacenter.github.io/workbook/5a_global_auto/lab5a.html)。
 
 ## 浮动工具栏（Floating Toolbar） {#sec-1-3}
 

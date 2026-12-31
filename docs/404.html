@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xml:lang="zh-CN">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Page not found | 空间计量经济学：GeoDa 与 R 实践</title>
+  <meta name="description" content="Page not found | 空间计量经济学：GeoDa 与 R 实践" />
+  <meta name="generator" content="bookdown 0.48 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="Page not found | 空间计量经济学：GeoDa 与 R 实践" />
+  <meta property="og:type" content="book" />
+  
+  
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Page not found | 空间计量经济学：GeoDa 与 R 实践" />
+  
+  
+  
+
+<meta name="author" content="Spatial Statistics GRP（教学审阅版）" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+
+
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="style.css" type="text/css" />
+<link rel="stylesheet" href="book-theme.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="course-title"><a href="./">空间计量经济学</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>前言</a></li>
+<li class="chapter" data-level="1" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html"><i class="fa fa-check"></i><b>1</b> GeoDa 软件界面与基础操作</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-1"><i class="fa fa-check"></i><b>1.1</b> GeoDa 软件界面概览</a></li>
+<li class="chapter" data-level="1.2" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-2"><i class="fa fa-check"></i><b>1.2</b> 菜单栏（Menu）</a></li>
+<li class="chapter" data-level="1.3" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-3"><i class="fa fa-check"></i><b>1.3</b> 浮动工具栏（Floating Toolbar）</a></li>
+<li class="chapter" data-level="1.4" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-4"><i class="fa fa-check"></i><b>1.4</b> 数据输入（Data Entry）</a></li>
+<li class="chapter" data-level="1.5" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-5"><i class="fa fa-check"></i><b>1.5</b> 属性表（Table Functionality）</a></li>
+<li class="chapter" data-level="1.6" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-6"><i class="fa fa-check"></i><b>1.6</b> 空间权重管理（Weights Manager）</a></li>
+<li class="chapter" data-level="1.7" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-7"><i class="fa fa-check"></i><b>1.7</b> 地图与地理可视化（Mapping）</a></li>
+<li class="chapter" data-level="1.8" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-8"><i class="fa fa-check"></i><b>1.8</b> 探索性数据分析（EDA）</a></li>
+<li class="chapter" data-level="1.9" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-9"><i class="fa fa-check"></i><b>1.9</b> 空间自相关分析</a></li>
+<li class="chapter" data-level="1.10" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-10"><i class="fa fa-check"></i><b>1.10</b> 时空分析（Space-Time）</a></li>
+<li class="chapter" data-level="1.11" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-11"><i class="fa fa-check"></i><b>1.11</b> 空间回归（Spatial Regression）</a></li>
+<li class="chapter" data-level="1.12" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#sec-1-12"><i class="fa fa-check"></i><b>1.12</b> 当前版本的 Clusters 菜单</a></li>
+<li class="chapter" data-level="1.13" data-path="01-geoda-interface.html"><a href="01-geoda-interface.html#%E6%9C%AC%E7%AB%A0%E5%AE%9E%E6%93%8D%E9%AA%8C%E6%94%B6"><i class="fa fa-check"></i><b>1.13</b> 本章实操验收</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html"><i class="fa fa-check"></i><b>2</b> 导入空间数据与构建空间权重</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-1"><i class="fa fa-check"></i><b>2.1</b> 空间文件与统计表</a>
+<ul>
+<li class="chapter" data-level="2.1.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#map-types"><i class="fa fa-check"></i><b>2.1.1</b> 三种地图：行政区、经纬度点与叠加</a></li>
+<li class="chapter" data-level="2.1.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-2"><i class="fa fa-check"></i><b>2.1.2</b> Shapefile 的组成</a></li>
+<li class="chapter" data-level="2.1.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-3"><i class="fa fa-check"></i><b>2.1.3</b> 几何视图与坐标参考系</a></li>
+<li class="chapter" data-level="2.1.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-4"><i class="fa fa-check"></i><b>2.1.4</b> Excel 表格视图与 CSV 字段</a></li>
+<li class="chapter" data-level="2.1.5" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#point-shapefile"><i class="fa fa-check"></i><b>2.1.5</b> 点 Shapefile 的基本属性</a></li>
+</ul></li>
+<li class="chapter" data-level="2.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-6"><i class="fa fa-check"></i><b>2.2</b> 空间权重的定义与构造</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E9%82%BB%E6%8E%A5%E8%A7%84%E5%88%99queen-%E4%B8%8E-rook"><i class="fa fa-check"></i><b>2.2.1</b> 邻接规则：Queen 与 Rook</a></li>
+<li class="chapter" data-level="2.2.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-7"><i class="fa fa-check"></i><b>2.2.2</b> 距离规则：阈值与最近邻</a></li>
+<li class="chapter" data-level="2.2.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-8"><i class="fa fa-check"></i><b>2.2.3</b> GeoDa 与 R 的权重表示</a></li>
+<li class="chapter" data-level="2.2.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#columbus-%E9%82%BB%E6%8E%A5%E4%B8%8E-police-%E4%BA%94%E8%BF%91%E9%82%BB%E7%9A%84%E7%BB%93%E6%9E%9C"><i class="fa fa-check"></i><b>2.2.4</b> Columbus 邻接与 POLICE 五近邻的结果</a></li>
+<li class="chapter" data-level="2.2.5" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E8%AF%BB%E5%8F%96-geoda-%E6%9D%83%E9%87%8D%E5%B9%B6%E6%8C%89-id-%E5%AF%B9%E9%BD%90"><i class="fa fa-check"></i><b>2.2.5</b> 读取 GeoDa 权重并按 ID 对齐</a></li>
+<li class="chapter" data-level="2.2.6" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#weights-lab"><i class="fa fa-check"></i><b>2.2.6</b> 在 GeoDa 中操作与对照</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-5"><i class="fa fa-check"></i><b>2.3</b> 用唯一标识连接几何与属性</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E8%BF%9E%E6%8E%A5%E9%94%AE%E4%B8%8E%E5%9F%BA%E6%95%B0"><i class="fa fa-check"></i><b>2.3.1</b> 连接键与基数</a></li>
+<li class="chapter" data-level="2.3.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E8%BF%9E%E6%8E%A5%E5%89%8D%E7%9A%84%E6%A3%80%E6%9F%A5"><i class="fa fa-check"></i><b>2.3.2</b> 连接前的检查</a></li>
+</ul></li>
+<li class="chapter" data-level="2.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#police-merge-gallery"><i class="fa fa-check"></i><b>2.4</b> POLICE 空间图层的属性连接</a>
+<ul>
+<li class="chapter" data-level="2.4.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#police-join-inputs"><i class="fa fa-check"></i><b>2.4.1</b> 边界图层与属性数据的准备</a></li>
+<li class="chapter" data-level="2.4.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#police-join-key"><i class="fa fa-check"></i><b>2.4.2</b> 基于 FIPS 的属性连接</a></li>
+<li class="chapter" data-level="2.4.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#police-join-output"><i class="fa fa-check"></i><b>2.4.3</b> 合并结果的核对与导出</a></li>
+<li class="chapter" data-level="2.4.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E5%9C%A8-r-%E4%B8%AD%E6%A0%B8%E5%AF%B9%E8%BF%9E%E6%8E%A5"><i class="fa fa-check"></i><b>2.4.4</b> 在 R 中核对连接</a></li>
+</ul></li>
+<li class="chapter" data-level="2.5" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#datasets-columbus-police"><i class="fa fa-check"></i><b>2.5</b> 合并后的 Shapefile 与分析变量</a>
+<ul>
+<li class="chapter" data-level="2.5.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E5%AE%8C%E6%95%B4%E5%9B%BE%E5%B1%82%E7%9A%84%E5%87%A0%E4%BD%95%E4%B8%8E%E7%BB%9F%E8%AE%A1%E5%B1%9E%E6%80%A7"><i class="fa fa-check"></i><b>2.5.1</b> 完整图层的几何与统计属性</a></li>
+<li class="chapter" data-level="2.5.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E5%AF%BC%E5%85%A5%E4%B8%8E%E5%B1%9E%E6%80%A7%E6%A3%80%E6%9F%A5"><i class="fa fa-check"></i><b>2.5.2</b> 导入与属性检查</a></li>
+<li class="chapter" data-level="2.5.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E4%BB%8E%E5%AE%8C%E6%95%B4%E5%9B%BE%E5%B1%82%E5%88%B0%E7%A9%BA%E9%97%B4%E6%9D%83%E9%87%8D"><i class="fa fa-check"></i><b>2.5.3</b> 从完整图层到空间权重</a></li>
+</ul></li>
+<li class="chapter" data-level="2.6" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-9"><i class="fa fa-check"></i><b>2.6</b> 权重检查与专题地图</a>
+<ul>
+<li class="chapter" data-level="2.6.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#id-%E9%A1%BA%E5%BA%8F%E5%AD%A4%E5%B2%9B%E4%B8%8E%E5%AF%B9%E7%A7%B0%E6%80%A7"><i class="fa fa-check"></i><b>2.6.1</b> ID 顺序、孤岛与对称性</a></li>
+<li class="chapter" data-level="2.6.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#sec-2-10"><i class="fa fa-check"></i><b>2.6.2</b> 犯罪指标的分级展示</a></li>
+<li class="chapter" data-level="2.6.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#geoda-%E4%B8%8E-r-%E7%9A%84%E7%BB%93%E6%9E%9C%E5%AF%B9%E7%85%A7"><i class="fa fa-check"></i><b>2.6.3</b> GeoDa 与 R 的结果对照</a></li>
+<li class="chapter" data-level="2.6.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E6%8E%92%E6%9F%A5"><i class="fa fa-check"></i><b>2.6.4</b> 常见问题与排查</a></li>
+</ul></li>
+<li class="chapter" data-level="2.7" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#visualization-original-vector"><i class="fa fa-check"></i><b>2.7</b> 完整数据的可视化展示：GeoDa 原图与 SVG 对照</a>
+<ul>
+<li class="chapter" data-level="2.7.1" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E5%B9%B3%E8%A1%8C%E5%9D%90%E6%A0%87%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.1</b> 平行坐标图</a></li>
+<li class="chapter" data-level="2.7.2" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%B0%94%E6%B3%A1%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.2</b> 气泡图</a></li>
+<li class="chapter" data-level="2.7.3" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E4%B8%89%E7%BB%B4%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.3</b> 三维散点图</a></li>
+<li class="chapter" data-level="2.7.4" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.4</b> 散点图</a></li>
+<li class="chapter" data-level="2.7.5" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%95%A3%E7%82%B9%E5%9B%BE%E7%9F%A9%E9%98%B5"><i class="fa fa-check"></i><b>2.7.5</b> 散点图矩阵</a></li>
+<li class="chapter" data-level="2.7.6" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%9D%A1%E4%BB%B6%E5%9C%B0%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.6</b> 条件地图</a></li>
+<li class="chapter" data-level="2.7.7" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%9D%A1%E4%BB%B6%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.7</b> 条件散点图</a></li>
+<li class="chapter" data-level="2.7.8" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%9D%A1%E4%BB%B6%E7%AE%B1%E7%BA%BF%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.8</b> 条件箱线图</a></li>
+<li class="chapter" data-level="2.7.9" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%9D%A1%E4%BB%B6%E7%9B%B4%E6%96%B9%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.9</b> 条件直方图</a></li>
+<li class="chapter" data-level="2.7.10" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E7%AE%B1%E7%BA%BF%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.10</b> 箱线图</a></li>
+<li class="chapter" data-level="2.7.11" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E7%9B%B4%E6%96%B9%E5%9B%BE"><i class="fa fa-check"></i><b>2.7.11</b> 直方图</a></li>
+</ul></li>
+<li class="chapter" data-level="2.8" data-path="02-spatial-data-weights.html"><a href="02-spatial-data-weights.html#%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93"><i class="fa fa-check"></i><b>2.8</b> 本章小结</a></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html"><i class="fa fa-check"></i><b>3</b> 空间自相关分析：Moran 指数与空间滞后</a>
+<ul>
+<li class="chapter" data-level="" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.1"><i class="fa fa-check"></i>学习目标与本章路线</a></li>
+<li class="chapter" data-level="3.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.2"><i class="fa fa-check"></i><b>3.1</b> 从邻接表到空间权重对象</a>
+<ul>
+<li class="chapter" data-level="3.1.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.3"><i class="fa fa-check"></i><b>3.1.1</b> nb2listw 的用法与权重编码</a></li>
+<li class="chapter" data-level="3.1.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#columbus-%E4%B8%8E-police-%E7%9A%84%E7%A9%BA%E9%97%B4%E6%9D%83%E9%87%8D"><i class="fa fa-check"></i><b>3.1.2</b> Columbus 与 POLICE 的空间权重</a></li>
+</ul></li>
+<li class="chapter" data-level="3.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.4"><i class="fa fa-check"></i><b>3.2</b> 全局 Moran 指数与检验方法</a>
+<ul>
+<li class="chapter" data-level="3.2.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#moran.test-%E7%9A%84%E7%94%A8%E6%B3%95"><i class="fa fa-check"></i><b>3.2.1</b> moran.test 的用法</a></li>
+<li class="chapter" data-level="3.2.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#moran.mc-%E7%9A%84%E7%94%A8%E6%B3%95"><i class="fa fa-check"></i><b>3.2.2</b> moran.mc 的用法</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.5"><i class="fa fa-check"></i><b>3.3</b> Columbus 的解析检验</a></li>
+<li class="chapter" data-level="3.4" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.6"><i class="fa fa-check"></i><b>3.4</b> Columbus 的置换检验与参考分布</a>
+<ul>
+<li class="chapter" data-level="3.4.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E7%BD%AE%E6%8D%A2%E6%8E%A8%E6%96%AD"><i class="fa fa-check"></i><b>3.4.1</b> 置换推断</a></li>
+<li class="chapter" data-level="3.4.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E7%BB%98%E5%88%B6%E6%8E%A8%E6%96%AD%E5%88%86%E5%B8%83"><i class="fa fa-check"></i><b>3.4.2</b> 绘制推断分布</a></li>
+</ul></li>
+<li class="chapter" data-level="3.5" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.7"><i class="fa fa-check"></i><b>3.5</b> POLICE 数据的空间自相关</a></li>
+<li class="chapter" data-level="3.6" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.8"><i class="fa fa-check"></i><b>3.6</b> 空间滞后变量</a>
+<ul>
+<li class="chapter" data-level="3.6.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#columbus-%E7%9A%84%E7%A9%BA%E9%97%B4%E6%BB%9E%E5%90%8E"><i class="fa fa-check"></i><b>3.6.1</b> Columbus 的空间滞后</a></li>
+<li class="chapter" data-level="3.6.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#police-%E7%9A%84%E7%A9%BA%E9%97%B4%E6%BB%9E%E5%90%8E"><i class="fa fa-check"></i><b>3.6.2</b> POLICE 的空间滞后</a></li>
+</ul></li>
+<li class="chapter" data-level="3.7" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.9"><i class="fa fa-check"></i><b>3.7</b> Moran 散点图</a>
+<ul>
+<li class="chapter" data-level="3.7.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#columbus-%E7%9A%84-moran-%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.7.1</b> Columbus 的 Moran 散点图</a></li>
+<li class="chapter" data-level="3.7.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E6%A0%87%E5%87%86%E5%8C%96%E7%9A%84-moran-%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.7.2</b> 标准化的 Moran 散点图</a></li>
+<li class="chapter" data-level="3.7.3" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#police-%E7%9A%84%E5%8F%98%E9%87%8F%E4%B8%8E%E6%9D%83%E9%87%8D%E5%AF%B9%E7%85%A7"><i class="fa fa-check"></i><b>3.7.3</b> POLICE 的变量与权重对照</a></li>
+<li class="chapter" data-level="3.7.4" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E9%A1%B9%E7%9B%AE%E6%95%B0%E6%8D%AE%E7%9A%84%E4%BA%A4%E4%BA%92%E5%9B%BE"><i class="fa fa-check"></i><b>3.7.4</b> 项目数据的交互图</a></li>
+</ul></li>
+<li class="chapter" data-level="3.8" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.10"><i class="fa fa-check"></i><b>3.8</b> GeoDa 对照操作</a>
+<ul>
+<li class="chapter" data-level="3.8.1" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E5%88%9B%E5%BB%BA%E7%A9%BA%E9%97%B4%E6%9D%83%E9%87%8D%E7%9F%A9%E9%98%B5"><i class="fa fa-check"></i><b>3.8.1</b> 创建空间权重矩阵</a></li>
+<li class="chapter" data-level="3.8.2" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E5%8D%95%E5%8F%98%E9%87%8F-moran-%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.2</b> 单变量 Moran 散点图</a></li>
+<li class="chapter" data-level="3.8.3" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E5%8F%8C%E5%8F%98%E9%87%8F-moran-%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.3</b> 双变量 Moran 散点图</a></li>
+<li class="chapter" data-level="3.8.4" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E7%BB%8F%E9%AA%8C%E8%B4%9D%E5%8F%B6%E6%96%AF%E7%8E%87-moran-%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.4</b> 经验贝叶斯率 Moran 散点图</a></li>
+<li class="chapter" data-level="3.8.5" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E7%A9%BA%E9%97%B4%E7%9B%B8%E5%85%B3%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.5</b> 空间相关图</a></li>
+<li class="chapter" data-level="3.8.6" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E8%B7%9D%E7%A6%BB%E6%95%A3%E7%82%B9%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.6</b> 距离散点图</a></li>
+<li class="chapter" data-level="3.8.7" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E5%B1%80%E9%83%A8-moran-%E4%B8%8E-lisa-%E5%9B%BE"><i class="fa fa-check"></i><b>3.8.7</b> 局部 Moran 与 LISA 图</a></li>
+<li class="chapter" data-level="3.8.8" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#%E5%8E%9F%E5%A7%8B%E6%88%AA%E5%9B%BE%E4%B8%8E%E5%9B%BE%E8%A7%A3%E7%B4%A2%E5%BC%95"><i class="fa fa-check"></i><b>3.8.8</b> 原始截图与图解索引</a></li>
+</ul></li>
+<li class="chapter" data-level="3.9" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.11"><i class="fa fa-check"></i><b>3.9</b> 常见报错与排查</a></li>
+<li class="chapter" data-level="3.10" data-path="03-spatial-autocorrelation.html"><a href="03-spatial-autocorrelation.html#s3.12"><i class="fa fa-check"></i><b>3.10</b> 综合复核与小结</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html"><i class="fa fa-check"></i><b>4</b> 蒙特卡洛模拟（一）检验统计量</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-design"><i class="fa fa-check"></i><b>4.1</b> 目标</a></li>
+<li class="chapter" data-level="4.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-rng"><i class="fa fa-check"></i><b>4.2</b> 生成随机变量</a>
+<ul>
+<li class="chapter" data-level="4.2.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-rng-example"><i class="fa fa-check"></i><b>4.2.1</b> 例子</a></li>
+<li class="chapter" data-level="4.2.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-rng-exercise"><i class="fa fa-check"></i><b>4.2.2</b> 练习</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-matrices"><i class="fa fa-check"></i><b>4.3</b> 基础矩阵运算操作</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-matrix-example"><i class="fa fa-check"></i><b>4.3.1</b> 例子</a></li>
+<li class="chapter" data-level="4.3.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-matrix-exercise"><i class="fa fa-check"></i><b>4.3.2</b> 练习</a></li>
+</ul></li>
+<li class="chapter" data-level="4.4" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-lattice"><i class="fa fa-check"></i><b>4.4</b> 为栅格图创建空间权重</a>
+<ul>
+<li class="chapter" data-level="4.4.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-lattice-example"><i class="fa fa-check"></i><b>4.4.1</b> 例子</a></li>
+<li class="chapter" data-level="4.4.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-lattice-exercise"><i class="fa fa-check"></i><b>4.4.2</b> 练习</a></li>
+</ul></li>
+<li class="chapter" data-level="4.5" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-weights"><i class="fa fa-check"></i><b>4.5</b> 转换空间权重为矩阵</a>
+<ul>
+<li class="chapter" data-level="4.5.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-weights-example"><i class="fa fa-check"></i><b>4.5.1</b> 例子</a></li>
+<li class="chapter" data-level="4.5.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-weights-exercise"><i class="fa fa-check"></i><b>4.5.2</b> 练习</a></li>
+</ul></li>
+<li class="chapter" data-level="4.6" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-simulation"><i class="fa fa-check"></i><b>4.6</b> 模拟实验</a>
+<ul>
+<li class="chapter" data-level="4.6.1" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-moran"><i class="fa fa-check"></i><b>4.6.1</b> 用矩阵运算获得莫兰指数</a></li>
+<li class="chapter" data-level="4.6.2" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-moments"><i class="fa fa-check"></i><b>4.6.2</b> 莫兰指数的理论矩</a></li>
+<li class="chapter" data-level="4.6.3" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-inference"><i class="fa fa-check"></i><b>4.6.3</b> 推断</a></li>
+<li class="chapter" data-level="4.6.4" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-plan"><i class="fa fa-check"></i><b>4.6.4</b> 建立实验</a></li>
+<li class="chapter" data-level="4.6.5" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-loop"><i class="fa fa-check"></i><b>4.6.5</b> 模拟循环</a></li>
+<li class="chapter" data-level="4.6.6" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-results"><i class="fa fa-check"></i><b>4.6.6</b> 分析结果</a></li>
+<li class="chapter" data-level="4.6.7" data-path="04-monte-carlo-tests.html"><a href="04-monte-carlo-tests.html#ch4-sim-exercise"><i class="fa fa-check"></i><b>4.6.7</b> 练习</a></li>
+</ul></li>
+</ul></li>
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">空间计量经济学：GeoDa 与 R 实践</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="page-not-found" class="section level1">
+<h1>Page not found</h1>
+<p>The page you requested cannot be found (perhaps it was moved or renamed).</p>
+<p>You may want to try searching to find the page's new location, or use
+the table of contents to find the page you are looking for.</p>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": null,
+  "fontsettings": {
+    "theme": "white",
+    "family": "serif",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section",
+    "scroll_highlight": true
+  }
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>
